@@ -1,0 +1,26 @@
+Para un sistema de gestión de gimnasio como MyGymProject, lo ideal es empezar con 6 tablas principales que cubren el flujo esencial: registrar clientes, venderles planes, cobrarles y controlar su ingreso.
+
+1. Tablas principales (Núcleo del gimnasio)
+
+
+Tabla	Qué guarda	Columnas clave (Campos sugeridos)
+Socios (Clientes)	Datos personales de los miembros.	IdSocio (PK), Nombres, Apellidos, DNI, Telefono, Correo, FechaNacimiento, Estado
+Planes (Membresías)	Catálogo de paquetes disponibles (Mensual, Trimestral, VIP).	IdPlan (PK), NombrePlan, Descripcion, DuracionDias, Precio, Activo
+Suscripciones	Historial de planes contratados por cada socio.	IdSuscripcion (PK), IdSocio (FK), IdPlan (FK), FechaInicio, FechaFin, Estado
+Pagos	Registro de cobros realizados por las suscripciones.	IdPago (PK), IdSuscripcion (FK), Monto, FechaPago, MetodoPago (Efectivo, Yape/Plin, Tarjeta)
+Asistencias	Control de entradas diarias al gimnasio.	IdAsistencia (PK), IdSocio (FK), FechaHoraEntrada
+Usuarios	Personal que usa el sistema (Recepción, Admin).	IdUsuario (PK), NombreUsuario, ClaveHash, Rol
+
+(Nota: PK = Primary Key / Llave Primaria; FK = Foreign Key / Llave Foránea que conecta una tabla con otra).
+
+2. Cómo se relacionan entre sí
+
+• Socios (1) \(\rightarrow \) Suscripciones (N): Un socio puede contratar muchos planes a lo largo del tiempo (por ejemplo, renueva cada mes).
+• Planes (1) \(\rightarrow \) Suscripciones (N): Un mismo plan (como "Plan Mensual") puede ser adquirido por muchos socios.
+• Suscripciones (1) \(\rightarrow \) Pagos (N): Una suscripción puede pagarse en una sola cuota o en partes (abonos).
+• Socios (1) \(\rightarrow \) Asistencias (N): Un socio registra muchas entradas a lo largo de su membresía.
+
+3. Tablas opcionales (Si quieres hacerlo más completo)
+
+• Entrenadores y Rutinas: Si vas a asignar entrenadores personales y llevar el registro de ejercicios o medidas físicas (peso, altura, porcentaje de grasa) de cada socio.
+• Productos y Ventas: Si el gimnasio también vende suplementos, agua o ropa en recepción.
