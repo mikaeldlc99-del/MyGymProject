@@ -56,3 +56,19 @@ GO
 
 USE MyGymProject;
 GO
+
+
+IF OBJECT_ID('Socios', 'U') IS NULL
+BEGIN
+    CREATE TABLE Socios (
+        IdSocio INT IDENTITY(1,1) PRIMARY KEY NOT NULL,
+        Nombres VARCHAR(100) NOT NULL,
+        Apellidos VARCHAR(100) NOT NULL,
+        DNI VARCHAR(15) NOT NULL,
+        Telefono VARCHAR(20) NULL,
+        Correo VARCHAR(100) NULL,
+        FechaRegistro DATE NOT NULL,
+        Estado BIT NOT NULL
+    );
+END
+GO
