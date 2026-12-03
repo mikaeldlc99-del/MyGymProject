@@ -182,7 +182,7 @@ BEGIN
         IdSocio INT FOREIGN KEY REFERENCES Socios(IdSocio) NOT NULL,
         IdUsuario INT FOREIGN KEY REFERENCES Usuarios(IdUsuario) NOT NULL,
         FechaVenta DATE NOT NULL,
-        Total DECIMAL(10,2)  NULL,
+        Total DECIMAL(10,2) NOT NULL,
         MetodoPago VARCHAR(30) NOT NULL
     );
 END
@@ -200,6 +200,54 @@ BEGIN
     );
 END
 GO
+/*Creacion de tabla Equipamiento*/
+IF OBJECT_ID('Equipamiento', 'U') IS NULL
+BEGIN
+    CREATE TABLE Equipamiento (
+        IdEquipo INT IDENTITY(1,1) PRIMARY KEY NOT NULL,
+        Nombre VARCHAR(100) NOT NULL,
+        Tipo VARCHAR(30) NOT NULL,
+        PesoKg DECIMAL(5,2) NULL,
+        Cantidad INT NOT NULL,
+        ImagenUrl VARCHAR(255) NULL,
+        Estado VARCHAR(30) NOT NULL,
+        FechaAdquisicion DATE NULL
+    );
+END
+GO
+/*Creacion de tabla Maquinas*/
+IF OBJECT_ID('Maquinas', 'U') IS NULL
+BEGIN
+    CREATE TABLE Maquinas (
+        IdMaquina INT IDENTITY(1,1) PRIMARY KEY NOT NULL,
+        Nombre VARCHAR(100) NOT NULL,
+        Marca VARCHAR(50) NULL,
+        NumeroSerie VARCHAR(50) NULL,
+        Zona VARCHAR(50) NULL,
+        ImagenUrl VARCHAR(255) NULL,
+        Estado VARCHAR(30) NOT NULL,
+        FechaAdquisicion DATE NULL,
+        UltimoMantenimiento DATE NULL
+    );
+END
+GO
+/*Creacion de tabla DiscosPesas*/
+IF OBJECT_ID('DiscosPesas', 'U') IS NULL
+BEGIN
+    CREATE TABLE DiscosPesas (
+        IdImplemento INT IDENTITY(1,1) PRIMARY KEY NOT NULL,
+        Tipo VARCHAR(30) NOT NULL,
+        Material VARCHAR(30) NULL,
+        PesoKg DECIMAL(5,2) NOT NULL,
+        Cantidad INT NOT NULL,
+        ImagenUrl VARCHAR(255) NULL,
+        Estado VARCHAR(30) NOT NULL
+    );
+END
+GO
+
+
+
 
 
 

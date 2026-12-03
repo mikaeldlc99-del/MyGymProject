@@ -142,4 +142,67 @@
 • ImagenUrl — varchar(255) — Permitir nulos (Ruta o enlace de la foto)
 • Estado — varchar(30) — No permitir nulos (Ej: Disponible, Desgastado, Baja)
 
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+Insertar datos de prueba (INSERT INTO):
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+Llenar las tablas independientes (Usuarios, Planes, Socios, Entrenadores, Productos, Maquinas, DiscosPesas) y luego las dependientes (Suscripciones, Pagos, Asistencias) para probar las relaciones.
+-- 1. Usuarios del sistema
+INSERT INTO Usuarios (NombreUsuario, ClaveHash, Rol) VALUES
+('admin', '$2b$10$hashRealDeEjemploAdmin123456', 'Admin'),
+('recepcion1', '$2b$10$hashRealDeEjemploRecep123456', 'Recepcion');
+
+*en caso de duplicar se puede eliminar con:
+DELETE FROM Usuarios WHERE IdUsuario IN (3, 4);
+DBCC CHECKIDENT ('Usuarios', RESEED, 2);
+
+• DELETE ... borra las filas duplicadas 3 y 4.
+• DBCC CHECKIDENT ... reinicia el contador automático (IDENTITY) en 2 para que el próximo usuario que registres en el futuro tome el ID 3 y no salte al 5.
+
+
+USE MyGymProject;
+GO
+
+-- 1. Limpia los pagos de prueba anteriores y reinicia el ID a 1
+TRUNCATE TABLE Pagos;
+GO
+
+-- 2. Inserta los pagos jalando el precio real de cada plan
+INSERT INTO Pagos (IdSuscripcion, Monto, FechaPago, MetodoPago)
+SELECT 
+    s.IdSuscripcion,
+    p.Precio,
+    GETDATE(),
+    CASE s.IdSuscripcion 
+        WHEN 1 THEN 'Yape'
+        WHEN 2 THEN 'Efectivo'
+        WHEN 3 THEN 'Tarjeta'
+    END
+FROM Suscripciones s
+INNER JOIN Planes p ON s.IdPlan = p.IdPlan;
+GO
+
+-- 3. Verifica el resultado
+SELECT * FROM Pagos;
+
+(Nota: TRUNCATE TABLE Pagos; borra las filas y reinicia el IDENTITY automáticamente sin necesidad de usar DBCC CHECKIDENT).
+
+
+Conceptos clave que aparecen dentro del código
+
+• SET NOCOUNT ON;: Evita que SQL Server envíe mensajes innecesarios de "1 row affected" por cada paso interno, haciendo que la respuesta hacia Node.js sea más rápida y limpia.
+• SCOPE_IDENTITY(): Captura el número IDENTITY (autoincremental) exacto que se acaba de crear en el INSERT inmediatamente anterior (por ejemplo, el nuevo IdSuscripcion o IdVenta) para poder usarlo en la siguiente tabla (Pagos o DetalleVentas).
+• BEGIN TRY ... BEGIN CATCH y ROLLBACK: Es el escudo de seguridad. Si ocurre un error a mitad del proceso (por ejemplo, se va la luz o falla un dato), ROLLBACK deshace todo lo anterior para que tu base de datos nunca quede con información a medias.
+
+COMMIT TRANSACTION; es la orden que guarda y confirma de forma definitiva todos los cambios realizados dentro de una transacción.
+Piensa en una transacción como un carrito de compras en SQL Server:
+1. BEGIN TRANSACTION; (Abrir carrito): Le avisas a SQL Server que vas a empezar una operación delicada de varios pasos (por ejemplo: crear la suscripción y registrar el pago). Mientras estás aquí, los cambios están en memoria "en borrador".
+2. Los INSERT / UPDATE: Pones los cambios dentro del carrito.
+3. COMMIT TRANSACTION; (Pagar y confirmar): Como todos los pasos salieron bien sin errores, le dices a SQL Server "todo está correcto, graba permanentemente ambos cambios en el disco duro".
+4. ROLLBACK TRANSACTION; (Cancelar y vaciar carrito): Si ocurre algún error antes de llegar al COMMIT (por ejemplo, se inserta la suscripción pero falla el pago), el código salta al bloque CATCH y ROLLBACK deshace absolutamente todo lo que se hizo después del BEGIN TRANSACTION.
+
+En resumen
+
+Sin COMMIT TRANSACTION;, los cambios hechos después de BEGIN TRANSACTION; nunca se confirman ni se hacen visibles para el resto de usuarios; es el botón final de "Guardar todo o nada".
 */
