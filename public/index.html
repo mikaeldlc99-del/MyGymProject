@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="styles.css" />
+  <title>MyGymProject - Gestión de Socios</title>
+</head>
+
+<body>
+  <div class="container">
+    <h1>MyGymProject — Registro y Control de Socios</h1>
+
+    <div class="card">
+      <h3 id="tituloForm">Nuevo Socio</h3>
+      <form id="formSocio" class="form-grid">
+        <input type="hidden" id="idSocioEditando">
+        <input type="text" id="nombres" placeholder="Nombres *" required />
+        <input type="text" id="apellidos" placeholder="Apellidos *" required />
+        <input type="text" id="dni" placeholder="DNI *" maxlength="15" required />
+        <input type="text" id="telefono" placeholder="Teléfono (Opcional)" />
+        <input type="email" id="correo" placeholder="Correo (Opcional)" />
+        <div class="btn-group">
+          <button type="submit" id="btnGuardar">Registrar Socio</button>
+          <button type="button" id="bntCancelar" class="btn-cancel">Cancelar</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>Socios Registrados</h3>
+      <table>
+        <thead>
+          <tr>
+            <th class="col-center">ID</th>
+            <th>Nombres y Apellidos</th>
+            <th class="col-center">DNI</th>
+            <th>Teléfono</th>
+            <th>Correo</th>
+            <th class="col-center">Fecha</th>
+            <th class="col-center">Estado</th>
+            <th class="col-center">Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tablaSocios"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>

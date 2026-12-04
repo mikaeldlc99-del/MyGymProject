@@ -34,3 +34,20 @@ Crea un archivo llamado db.js para centralizar la conexión a SQL Server:
 Paso 4: Crear tu servidor principal (server.js) y probar la primera ruta
 
 Crea un archivo llamado server.js con una ruta de prueba que lea tus socios desde SQL Server:
+
+Para armar tu primera pantalla funcional de Socios, primero agregaremos la ruta POST en server.js para guardar nuevos registros en SQL Server y servir la carpeta public. Después crearemos el archivo HTML y el archivo JavaScript por separado.
+
+Paso 1: Actualizar server.js (Backend)
+Abre tu server.js, importa sql desde ./db, habilita la carpeta public y agrega la ruta POST /api/socios. Tu archivo completo queda así:
+
+
+Paso 2: Crear el HTML (public/index.html)
+
+En la raíz de MyGymProject, crea una carpeta llamada public y adentro crea index.html. Los encabezados como ID, Fecha y Estado van centrados y en una sola línea:
+
+
+Paso 3: Crear el JavaScript (public/app.js)
+
+Dentro de la misma carpeta public, crea el archivo app.js para conectar el formulario y la tabla con tu servidor Express:
+
+
