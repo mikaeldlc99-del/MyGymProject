@@ -8,6 +8,11 @@ app.use(cors());
 app.use(express.json());
 app.use(express.static('public')); // Sirve tus archivos HTML, CSS y JS
 
+app.get('/', (req, res) => {
+  res.redirect('/socios');
+});
+
+
 // 1. Listar todos los socios
 app.get('/api/socios', async (req, res) => {
     try {

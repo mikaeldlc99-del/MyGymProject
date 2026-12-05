@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="../general-styles.css">
+    <link rel="stylesheet" href="styles.css" />
+    <title>MyGymProject - Gestión de Suscripciones</title>
+</head>
+
+<body>
+    <div class="container">
+        <h1>MyGymProject — Gestión de Suscripciones</h1>
+
+        <div class="card">
+            <h3 id="tituloForm">Registrar Nueva Suscripción</h3>
+
+            <form action="" class="form-grid" id="formSuscripcion">
+                <!-- Fila 1: Etiquetas <select> -->
+                <div class="fila-selects">
+                    <select id="selectSocio" required>
+                        <option value="" disabled selected>Seleccionar Socio *</option>
+                    </select>
+
+                    <select id="selectPlan" required>
+                        <option value="" disabled selected>Seleccionar Plan *</option>
+                    </select>
+
+                    <select id="selectMetodoPago" required>
+                        <option value="" disabled selected>Método de Pago *</option>
+                    </select>
+                </div>
+
+                <!-- Fila 2: Cajas de solo lectura (pueden ser <input readonly> o <label>) -->
+                <div class="fila-datos">
+                    <input type="text" id="fechaInicio" value="Fecha Inicio: 2026-12-05" readonly />
+                    <input type="text" id="fechaFin" value="Fecha Fin: 2027-01-04" readonly />
+                    <input type="text" id="montoCobrar" value="Monto a Cobrar: S/ 80.00" readonly />
+                    <button type="submit" class="btn-cobrar">Registrar y Cobrar</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3>Historial de Suscripciones y Pagos</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th class="col-center">ID</th>
+                        <th>Socio</th>
+                        <th class="col-center">Plan</th>
+                        <th class="col-center">Fecha Inicio</th>
+                        <th class="col-center">Fecha Fin</th>
+                        <th class="col-center">Monto</th>
+                        <th class="col-center">Estado</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaSocios">
+                    <!-- Filas de datos -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+
+</html>
