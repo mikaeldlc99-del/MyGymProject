@@ -59,3 +59,31 @@ form {
   background-color: #0369a1;
 }
 
+
+
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+th,
+td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: left;
+}
+th {
+  background: #1e293b;
+  color: white;
+  font-size: 14px;
+}
+
+tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.03);
+}
+
+.col-center {
+  text-align: center;
+  white-space: nowrap;
+}

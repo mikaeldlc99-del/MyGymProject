@@ -86,7 +86,7 @@ GO
 /* ================= 2. TABLAS DEPENDIENTES ================= */
 
 -- 8. Suscripciones
-/*IF NOT EXISTS (SELECT 1 FROM Suscripciones)
+IF NOT EXISTS (SELECT 1 FROM Suscripciones)
 BEGIN
     INSERT INTO Pagos (IdSuscripcion, Monto, FechaPago, MetodoPago)
 SELECT 
@@ -100,7 +100,7 @@ WHERE s.IdSuscripcion = 1;
 END
 GO
 
-select * from Suscripciones;*/
+select * from Suscripciones;
 
 -- 9. Pagos
 IF NOT EXISTS (SELECT 1 FROM Pagos)

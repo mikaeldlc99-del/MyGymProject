@@ -139,4 +139,76 @@ Registra una venta de un producto (por ejemplo, una botella de agua o scoop de p
 valida que haya stock suficiente y resta la cantidad vendida de StockActual.
 */
 
+CREATE OR ALTER PROCEDURE sp_VenderProducto
+    @IdSocio INT = NULL, -- Puede ser NULL si compra alguien externo
+    @IdUsuario INT,
+    @IdProducto INT,
+    @Cantidad INT,
+    @MetodoPago VARCHAR(30)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @PrecioUnitario DECIMAL(10, 2);
+    DECLARE @StockActual INT;
+    DECLARE @Total DECIMAL(10, 2);
+    DECLARE @NuevaVentaId INT;
+
+    -- 1. Obtener precio y stock del producto
+    SELECT 
+        @PrecioUnitario = PrecioVenta,
+        @StockActual = StockActual
+    FROM Productos
+    WHERE IdProducto = @IdProducto AND Activo = 1;
+
+    IF @PrecioUnitario IS NULL
+    BEGIN
+        RAISERROR('El producto no existe o está inactivo.', 16, 1);
+        RETURN;
+    END
+
+    IF @StockActual < @Cantidad
+    BEGIN
+        RAISERROR('Stock insuficiente para realizar la venta.', 16, 1);
+        RETURN;
+    END
+
+    SET @Total = @PrecioUnitario * @Cantidad;
+
+    BEGIN TRY
+        BEGIN TRANSACTION;
+
+        -- 2. Crear cabecera de Venta
+        INSERT INTO Ventas (IdSocio, IdUsuario, FechaVenta, Total, MetodoPago)
+        VALUES (@IdSocio, @IdUsuario, GETDATE(), @Total, @MetodoPago);
+
+        SET @NuevaVentaId = SCOPE_IDENTITY();
+
+        -- 3. Crear detalle de Venta
+        INSERT INTO DetalleVentas (IdVenta, IdProducto, Cantidad, PrecioUnitario, Subtotal)
+        VALUES (@NuevaVentaId, @IdProducto, @Cantidad, @PrecioUnitario, @Total);
+
+        -- 4. Descontar stock en Productos
+        UPDATE Productos
+        SET StockActual = StockActual - @Cantidad
+        WHERE IdProducto = @IdProducto;
+
+        COMMIT TRANSACTION;
+
+        SELECT @NuevaVentaId AS IdVentaGenerada, @Total AS TotalCobrado;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0
+            ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH
+END
+GO
+
+EXEC sp_VenderProducto @IdSocio = 1, @IdUsuario = 2, @IdProducto = 1, @Cantidad = 2, @MetodoPago = 'Efectivo';
+
+
+
+
+
 
