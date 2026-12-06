@@ -12,6 +12,9 @@ app.get('/', (req, res) => {
   res.redirect('/socios');
 });
 
+///////////////////////////////////////////////////////////////////////////////////////
+//SOCIOS
+///////////////////////////////////////////////////////////////////////////////////////
 
 // 1. Listar todos los socios
 app.get('/api/socios', async (req, res) => {
@@ -43,10 +46,11 @@ app.post('/api/socios', async (req, res) => {
             .input('Correo', sql.VarChar(100), Correo || null)
             .query(`
                 INSERT INTO Socios (Nombres, Apellidos, DNI, Telefono, Correo, FechaRegistro, Estado)
-                VALUES (@Nombres, @Apellidos, @DNI, @Telefono, @Correo, CAST(GETDATE() AS DATE), 1)
+                OUTPUT INSERTED.IdSocio
+                VALUES (@Nombres, @Apellidos, @DNI, @Telefono, @Correo, CAST(GETDATE() AS DATE), 0)
             `);
-
-        res.status(201).json({ mensaje: 'Socio registrado correctamente' });
+        const nuevoId = result.recordset[0].IdSocio;       
+        res.status(201).json({ mensaje: 'Socio registrado correctamente', IdSocio: nuevoId });
     } catch (error) {
         console.error(error);
         res.status(500).json({ error: 'Error al registrar el socio' });
@@ -105,6 +109,123 @@ app.patch('/api/socios/:id/estado', async (req, res) => {
         res.status(500).json({ error: 'Error al cambiar el estado del socio' });
     }
 });
+
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+//SUSCRIPCIONES
+///////////////////////////////////////////////////////////////////////////////////////
+// 1. Listar todos las suscripciones
+app.get('/api/suscripciones', async (req, res) => {
+    try {
+        const pool = await poolPromise;
+
+        // Vencer automáticamente las suscripciones cuya FechaFin ya pasó
+        await pool.request().query(`
+            UPDATE Suscripciones 
+            SET Estado = 'Vencida' 
+            WHERE Estado = 'Vigente' AND FechaFin < CAST(GETDATE() AS DATE)
+        `);
+
+        const result = await pool.request().query(`
+            SELECT 
+                s.IdSuscripcion,
+                so.Nombres + ' ' + so.Apellidos AS NombreSocio,
+                p.NombrePlan,
+                s.FechaInicio,
+                s.FechaFin,
+                ISNULL(pg.Monto, p.Precio) AS Monto,
+                pg.MetodoPago,
+                s.Estado
+            FROM Suscripciones s
+            INNER JOIN Socios so ON s.IdSocio = so.IdSocio
+            INNER JOIN Planes p ON s.IdPlan = p.IdPlan
+            LEFT JOIN Pagos pg ON s.IdSuscripcion = pg.IdSuscripcion
+            ORDER BY s.IdSuscripcion DESC
+            `);
+        res.json(result.recordset);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: 'Error al obtener las suscripciones' });
+    }
+});
+
+// Obtener planes activos para el <select>
+app.get('/api/planes', async (req, res) => {
+    try {
+        const pool = await poolPromise;
+        const result = await pool.request().query(`
+            SELECT IdPlan, NombrePlan, DuracionDias, Precio 
+            FROM Planes 
+            WHERE Activo = 1
+        `);
+        res.json(result.recordset);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: 'Error al obtener los planes' });
+    }
+});
+
+// Registrar nueva suscripción y su pago en una transacción
+app.post('/api/suscripciones', async (req, res) => {
+    const { IdSocio, IdPlan, FechaInicio, FechaFin, Monto, MetodoPago } = req.body;
+    const pool = await poolPromise;
+    const transaction = new sql.Transaction(pool);
+
+    try {
+        await transaction.begin();
+
+        // 1. Marcar como 'Vencida' cualquier suscripción vigente anterior de ese mismo socio
+        await transaction.request()
+            .input('IdSocio', sql.Int, IdSocio)
+            .query(`
+                UPDATE Suscripciones 
+                SET Estado = 'Vencida' 
+                WHERE IdSocio = @IdSocio AND Estado = 'Vigente'
+            `);
+
+        // 2. Insertar la nueva suscripción como 'Vigente'
+        const resSus = await transaction.request()
+            .input('IdSocio', sql.Int, IdSocio)
+            .input('IdPlan', sql.Int, IdPlan)
+            .input('IdUsuario', sql.Int, 1)
+            .input('FechaInicio', sql.Date, FechaInicio)
+            .input('FechaFin', sql.Date, FechaFin)
+            .query(`
+                INSERT INTO Suscripciones (IdSocio, IdPlan, IdUsuario, FechaInicio, FechaFin, Estado)
+                OUTPUT INSERTED.IdSuscripcion
+                VALUES (@IdSocio, @IdPlan, @IdUsuario, @FechaInicio, @FechaFin, 'Vigente')
+            `);
+
+        const nuevoIdSuscripcion = resSus.recordset[0].IdSuscripcion;
+
+        // 3. Insertar el pago asociado en Pagos
+        await transaction.request()
+            .input('IdSuscripcion', sql.Int, nuevoIdSuscripcion)
+            .input('Monto', sql.Decimal(10, 2), Monto)
+            .input('MetodoPago', sql.VarChar(30), MetodoPago)
+            .query(`
+                INSERT INTO Pagos (IdSuscripcion, Monto, FechaPago, MetodoPago)
+                VALUES (@IdSuscripcion, @Monto, GETDATE(), @MetodoPago)
+            `);
+
+        // 4. Activar al socio automáticamente (Estado = 1)
+        await transaction.request()
+            .input('IdSocio', sql.Int, IdSocio)
+            .query(`
+                UPDATE Socios SET Estado = 1 WHERE IdSocio = @IdSocio
+            `);
+
+        await transaction.commit();
+        res.status(201).json({ mensaje: 'Suscripción y pago registrados correctamente' });
+    } catch (error) {
+        await transaction.rollback();
+        console.error(error);
+        res.status(500).json({ error: 'Error al registrar la suscripción' });
+    }
+});
+
+
 
 
 

@@ -101,8 +101,16 @@ formSocio.addEventListener('submit', async (e) => {
         const data = await res.json();
 
         if (res.ok) {
-            cancelarEdicion();
-            cargarSocios();
+            if (id) {
+                // Si tiene ID, fue una EDICIÓN: se queda en Socios y recarga la tabla
+                alert('Datos del socio actualizados.');
+                cancelarEdicion();
+                cargarSocios();
+            } else {
+                // Si NO tiene ID, fue un REGISTRO NUEVO: redirige a Suscripciones con su ID
+                alert('Socio registrado. Ahora asígnale su primera suscripción.');
+                window.location.href = `../suscripciones/index.html?socioId=${data.IdSocio}`;
+            }
         } else {
             alert(data.error || 'No se pudo guardar el socio');
         }
@@ -114,6 +122,18 @@ formSocio.addEventListener('submit', async (e) => {
 
 // Alternar estado Activo / Inactivo
 async function cambiarEstado(id) {
+    const socio = listaSocios.find(s => s.IdSocio === id);
+    if (!socio) return;
+
+    // Si está Inactivo (Estado == 0 / false), enviarlo a contratar suscripción
+    if (!socio.Estado) {
+        if (confirm(`Para activar a ${socio.Nombres} ${socio.Apellidos}, debes asignarle una suscripción. ¿Ir a Suscripciones ahora?`)) {
+            window.location.href = `../suscripciones/index.html?socioId=${id}`;
+        }
+        return;
+    }
+
+    // Si está Activo, sí permite desactivarlo normalmente
     try {
         const res = await fetch(`/api/socios/${id}/estado`, {
             method: 'PATCH'
@@ -128,3 +148,4 @@ async function cambiarEstado(id) {
         console.error('Error cambiando estado:', error);
     }
 }
+
