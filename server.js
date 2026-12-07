@@ -38,6 +38,7 @@ app.post('/api/socios', async (req, res) => {
 
     try {
         const pool = await poolPromise;
+        const result = await pool.request()
         await pool.request()
             .input('Nombres', sql.VarChar(100), Nombres)
             .input('Apellidos', sql.VarChar(100), Apellidos)
