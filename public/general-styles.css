@@ -48,3 +48,30 @@ h1 {
   animation: border 3s linear infinite;
 }
 
+/* Estilos generales para el contenedor de la tabla */
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch; /* Deslizamiento suave en celulares/tablets */
+}
+
+/* Media query para pantallas menores a 1000px */
+@media (max-width: 1000px) {
+  .table-responsive table {
+    min-width: 780px; /* Evita que las columnas se aplasten demasiado */
+  }
+
+  .table-responsive th,
+  .table-responsive td {
+    padding: 10px 8px;
+    font-size: 13px;
+    white-space: nowrap; /* Mantiene los textos y botones en una sola línea */
+  }
+
+  /* Permite que los nombres largos hagan salto de línea para no alargar tanto la tabla */
+  .table-responsive td:nth-child(2) {
+    white-space: normal;
+    min-width: 140px;
+  }
+}
+

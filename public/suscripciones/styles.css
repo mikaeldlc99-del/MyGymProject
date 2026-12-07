@@ -7,6 +7,8 @@ form {
   gap: 15px;
 }
 
+
+
 /* Distribución en columnas */
 .fila-selects {
   display: grid;
@@ -109,3 +111,22 @@ tbody tr:hover {
     color: #721c24;
     border: 1px solid #f5c6cb;
 }
+
+/* Contenedor para que la tabla no se corte hacia la derecha */
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+}
+
+/* Ordenar formulario y tabla en pantallas menores a 1000px */
+@media (max-width: 1000px) {
+  .fila-selects,
+  .fila-datos {
+    grid-template-columns: 1fr; /* Pasa todo a 1 sola columna igual que Socios */
+  }
+
+  .table-responsive table {
+    min-width: 700px; /* Mantiene las columnas legibles con scroll horizontal */
+  }
+}
+
