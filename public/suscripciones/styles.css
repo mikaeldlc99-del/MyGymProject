@@ -122,7 +122,7 @@ tbody tr:hover {
 @media (max-width: 1000px) {
   .fila-selects,
   .fila-datos {
-    grid-template-columns: 1fr; /* Pasa todo a 1 sola columna igual que Socios */
+    grid-template-columns: repeat(2, 1fr); /* Pasa a 2 columnas en pantallas menores a 1000px */
   }
 
   .table-responsive table {
@@ -130,3 +130,32 @@ tbody tr:hover {
   }
 }
 
+@media (max-width: 768px) {
+  .fila-selects,
+  .fila-datos {
+    grid-template-columns: repeat(2, 1fr); /* Pasa todo a 2 columnas en pantallas menores a 768px */
+  }
+
+  .fila-selects > select {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    text-overflow: ellipsis; /* Corta textos largos con "..." si una opción es muy extensa */
+  }
+} 
+
+@media (max-width: 500px) {
+  .fila-selects,
+  .fila-datos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fila-selects > select {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    text-overflow: ellipsis; /* Corta textos largos con "..." si una opción es muy extensa */
+  }
+}

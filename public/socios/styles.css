@@ -102,3 +102,13 @@ tbody tr:hover {
   font-size: 12px;
   font-weight: 600;
 }
+
+.estado-cancelada,
+.estado-vencida {
+  background-color: #fee2e2;
+  color: #dc2626;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-weight: bold;
+  font-size: 13px;
+}

@@ -227,6 +227,49 @@ app.post('/api/suscripciones', async (req, res) => {
 });
 
 
+// 1. Verificar si el socio tiene una suscripción 'Vigente' en SQL Server
+app.get('/api/socios/:id/suscripcion-activa', async (req, res) => {
+    const { id } = req.params;
+    try {
+        const pool = await poolPromise;
+        const result = await pool.request()
+            .input('IdSocio', sql.Int, id)
+            .query("SELECT TOP 1 IdSuscripcion FROM Suscripciones WHERE IdSocio = @IdSocio AND Estado = 'Vigente'");
+
+        res.json({ tieneActiva: result.recordset.length > 0 });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: 'Error al verificar suscripción' });
+    }
+});
+
+// 2. Desactivar al socio (Estado = 0) y cancelar su suscripción vigente si existe (con transacción)
+app.put('/api/socios/:id/desactivar', async (req, res) => {
+    const { id } = req.params;
+    const pool = await poolPromise;
+    const transaction = new sql.Transaction(pool);
+
+    try {
+        await transaction.begin();
+
+        // Pasar al socio a Inactivo (0)
+        await transaction.request()
+            .input('IdSocio', sql.Int, id)
+            .query('UPDATE Socios SET Estado = 0 WHERE IdSocio = @IdSocio');
+
+        // Cancelar cualquier suscripción 'Vigente' que tenga ese socio
+        await transaction.request()
+            .input('IdSocio', sql.Int, id)
+            .query("UPDATE Suscripciones SET Estado = 'Cancelada' WHERE IdSocio = @IdSocio AND Estado = 'Vigente'");
+
+        await transaction.commit();
+        res.json({ mensaje: 'Socio desactivado y suscripción activa cancelada correctamente' });
+    } catch (error) {
+        await transaction.rollback();
+        console.error(error);
+        res.status(500).json({ error: 'Error al desactivar socio y cancelar suscripción' });
+    }
+});
 
 
 

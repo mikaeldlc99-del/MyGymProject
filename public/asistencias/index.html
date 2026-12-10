@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../general-styles.css">
+    <link rel="stylesheet" href="styles.css">
+    <title>MyGymProject - Gestión de Asistencias</title>
+</head>
+<body>
+    <div class="container">
+        <h1>MyGymProject — Gestión de Asistencias</h1>
+
+        <div class="card">
+            <h3 id="tituloForm">Registrar Ingreso (Check-in)</h3>
+
+            <form action="" class="form-grid" id="formAsistencia">
+                <!-- Cajas de solo lectura (pueden ser <input readonly> o <label>) -->
+                <div class="fila-datos">
+                    <label class="requerido">DNI de Socio</label>
+                    <input type="text" id="dniSocio" placeholder="Ingresar DNI de Socio.." />
+                    <button type="submit" class="btn-registrar">Registrar Asistencia</button>
+                </div>
+                <div class="mensaje">
+
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3>Asistencias de Hoy</h3>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th class="col-center">ID</th>
+                            <th>Socio</th>
+                            <th class="col-center">Clase</th>
+                            <th class="col-center">Fecha Asistencia</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cuerpoTabla">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+
+    <script src="app.js"></script>
+</body>
+</html>

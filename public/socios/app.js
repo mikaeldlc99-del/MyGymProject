@@ -133,19 +133,43 @@ async function cambiarEstado(id) {
         return;
     }
 
-    // Si está Activo, sí permite desactivarlo normalmente
-    try {
-        const res = await fetch(`/api/socios/${id}/estado`, {
-            method: 'PATCH'
-        });
-
-        if (res.ok) {
-            cargarSocios();
-        } else {
-            alert('No se pudo cambiar el estado del socio');
-        }
-    } catch (error) {
-        console.error('Error cambiando estado:', error);
-    }
+    // Si está Activo, llamar a desactivarSocio para verificar suscripción vigente y avisar antes
+    await desactivarSocio(id, `${socio.Nombres} ${socio.Apellidos}`);
 }
+
+
+async function desactivarSocio(idSocio, nombreSocio) {
+  try {
+    // 1. Consultar si tiene suscripción vigente
+    const respCheck = await fetch(`/api/socios/${idSocio}/suscripcion-activa`);
+    const dataCheck = await respCheck.json();
+
+    // 2. Definir el mensaje según el resultado
+    let mensajeConfirmacion = `¿Estás seguro de que deseas desactivar al socio ${nombreSocio}?`;
+
+    if (dataCheck.tieneActiva) {
+      mensajeConfirmacion = `⚠️ ATENCIÓN: El socio ${nombreSocio} tiene una suscripción ACTIVA (Vigente).\n\nSi lo desactivas, su suscripción activa también se CANCELARÁ automáticamente.\n\n¿Deseas continuar?`;
+    }
+
+    // 3. Mostrar el mensaje de confirmación antes de ejecutar cambios
+    const confirmado = confirm(mensajeConfirmacion);
+    if (!confirmado) return; // Si presiona "Cancelar", no hace nada
+
+    // 4. Si acepta, desactivar socio y cancelar suscripción
+    const respDesactivar = await fetch(`/api/socios/${idSocio}/desactivar`, {
+      method: 'PUT'
+    });
+
+    if (respDesactivar.ok) {
+      alert('Operación realizada con éxito.');
+      cargarSocios(); // Recarga tu tabla de socios
+    } else {
+      alert('Hubo un error al desactivar el socio.');
+    }
+  } catch (error) {
+    console.error('Error:', error);
+    alert('Error de conexión con el servidor.');
+  }
+}
+
 
