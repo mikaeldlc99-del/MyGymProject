@@ -1,53 +1,66 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="../general-styles.css">
-    <link rel="stylesheet" href="styles.css">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="../general-styles.css" />
+    <link rel="stylesheet" href="styles.css" />
     <title>MyGymProject - Gestión de Asistencias</title>
-</head>
-<body>
+  </head>
+  <body>
     <div class="container">
+      <header class="top-nav">
         <h1>MyGymProject — Gestión de Asistencias</h1>
+        <nav class="nav-links">
+          <a href="/socios">Socios</a>
+          <a href="/suscripciones">Suscripciones</a>
+          <a href="/asistencias" class="active">Asistencia</a>
+        </nav>
+      </header>
 
-        <div class="card">
-            <h3 id="tituloForm">Registrar Ingreso (Check-in)</h3>
+      <div class="card">
 
-            <form action="" class="form-grid" id="formAsistencia">
-                <!-- Cajas de solo lectura (pueden ser <input readonly> o <label>) -->
-                <div class="fila-datos">
-                    <label for="dni" class="requerido">DNI de Socio</label>
-                    <input type="text" id="dni" placeholder="Ingresar DNI de Socio.." />
-                    <button type="submit" class="btn-registrar">Verificar e Ingresar
-                    </button>
-                </div>
-                <div class="mensaje" id="mensaje">
+        <form action="" class="form-grid" id="formAsistencia">
+          <!-- Cajas de solo lectura (pueden ser <input readonly> o <label>) -->
+          <div class="fila-datos">
+            <label for="dni" class="requerido">DNI de Socio</label>
+            <input type="text" id="dni" placeholder="Ingresar DNI de Socio.." />
 
-                </div>
-            </form>
+            <label for="clase">Clase / Área</label>
+                    <select id="clase">
+                        <option value="Acceso General">Acceso General</option>
+                        <option value="Musculación">Musculación</option>
+                        <option value="CrossFit">CrossFit</option>
+                        <option value="Spinning">Spinning</option>
+                        <option value="Yoga / Funcional">Yoga / Funcional</option>
+                    </select>
+
+            <button type="submit" class="btn-registrar">
+              Verificar e Ingresar
+            </button>
+          </div>
+          <div class="mensaje" id="mensaje"></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Asistencias de Hoy</h3>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th class="col-center">ID</th>
+                <th>Socio</th>
+                <th class="col-center">Clase</th>
+                <th class="col-center">Fecha Asistencia</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-asistencias"></tbody>
+          </table>
         </div>
-
-        <div class="card">
-            <h3>Asistencias de Hoy</h3>
-            <div class="table-responsive">
-                <table>
-                    <thead>
-                        <tr>
-                            <th class="col-center">ID</th>
-                            <th>Socio</th>
-                            <th class="col-center">Clase</th>
-                            <th class="col-center">Fecha Asistencia</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tabla-asistencias">
-                    </tbody>
-                </table>
-            </div>
-        </div>
+      </div>
     </div>
 
-
     <script src="app.js"></script>
-</body>
+  </body>
 </html>

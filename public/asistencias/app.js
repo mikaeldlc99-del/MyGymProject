@@ -1,14 +1,15 @@
 const formAsistencia = document.getElementById('formAsistencia');
 const inputDni = document.getElementById('dni');
+const selectClase = document.getElementById('clase');
 const divMensaje = document.getElementById('mensaje');
 const tbody = document.getElementById('tabla-asistencias');
 
-// Cargar las asistencias de hoy apenas abra la página
 document.addEventListener('DOMContentLoaded', cargarAsistenciasHoy);
 
 formAsistencia.addEventListener('submit', async (e) => {
-  e.preventDefault(); // Evita que la página se recargue al enviar el form
+  e.preventDefault();
   const dni = inputDni.value.trim();
+  const clase = selectClase.value;
 
   if (!dni) {
     mostrarMensaje('Por favor, ingresa un número de DNI.', 'error');
@@ -19,7 +20,7 @@ formAsistencia.addEventListener('submit', async (e) => {
     const res = await fetch('/api/asistencias', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ dni })
+      body: JSON.stringify({ dni, clase })
     });
     const data = await res.json();
 
@@ -27,11 +28,12 @@ formAsistencia.addEventListener('submit', async (e) => {
       mostrarMensaje(
         `<strong>✓ ACCESO PERMITIDO</strong><br>
          Socio: ${data.socio}<br>
-         Plan: ${data.plan} (Vigente)`,
+         Plan: ${data.plan} (Vigente)<br>
+         Área: ${clase}`,
         'exito'
       );
       inputDni.value = '';
-      cargarAsistenciasHoy(); // Actualiza la tabla automáticamente
+      cargarAsistenciasHoy();
     } else {
       mostrarMensaje(`<strong>✕ ACCESO DENEGADO</strong><br>${data.mensaje}`, 'error');
     }
