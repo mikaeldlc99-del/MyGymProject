@@ -272,6 +272,89 @@ app.put('/api/socios/:id/desactivar', async (req, res) => {
 });
 
 
+///////////////////////////////////////////////////////////////////////////////////////
+// ASISTENCIAS
+///////////////////////////////////////////////////////////////////////////////////////
+
+// 1. Registrar asistencia por DNI
+app.post('/api/asistencias', async (req, res) => {
+  const { dni, clase } = req.body;
+  try {
+    const pool = await poolPromise;
+
+    // Vencer suscripciones cuya FechaFin ya pasó
+    await pool.request().query(`
+      UPDATE Suscripciones 
+      SET Estado = 'Vencida' 
+      WHERE Estado = 'Vigente' AND FechaFin < CAST(GETDATE() AS DATE)
+    `);
+
+    // Buscar al socio por DNI y verificar si tiene suscripción 'Vigente'
+    const socioResult = await pool.request()
+      .input('dni', sql.VarChar(15), dni)
+      .query(`
+        SELECT s.IdSocio, s.Nombres, s.Apellidos, p.NombrePlan
+        FROM Socios s
+        LEFT JOIN Suscripciones sub ON s.IdSocio = sub.IdSocio AND sub.Estado = 'Vigente'
+        LEFT JOIN Planes p ON sub.IdPlan = p.IdPlan
+        WHERE s.DNI = @dni
+      `);
+
+    if (socioResult.recordset.length === 0) {
+      return res.status(404).json({ ok: false, mensaje: 'No se encontró ningún socio con ese DNI.' });
+    }
+
+    const socio = socioResult.recordset[0];
+
+    if (!socio.NombrePlan) {
+      return res.status(400).json({ 
+        ok: false, 
+        mensaje: `El socio ${socio.Nombres} ${socio.Apellidos} no tiene una suscripción vigente.` 
+      });
+    }
+
+    // Insertar en Asistencias
+    await pool.request()
+      .input('IdSocio', sql.Int, socio.IdSocio)
+      .input('Clase', sql.VarChar(100), clase || 'Acceso General')
+      .query('INSERT INTO Asistencias (IdSocio, Clase, FechaHoraEntrada) VALUES (@IdSocio, @Clase, GETDATE())');
+
+    res.json({
+      ok: true,
+      socio: `${socio.Nombres} ${socio.Apellidos}`,
+      plan: socio.NombrePlan
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ ok: false, mensaje: 'Error en el servidor al registrar asistencia.' });
+  }
+});
+
+// 2. Obtener asistencias de hoy
+app.get('/api/asistencias/hoy', async (req, res) => {
+  try {
+    const pool = await poolPromise;
+    const result = await pool.request().query(`
+      SELECT 
+        a.IdAsistencia, 
+        s.Nombres + ' ' + s.Apellidos AS Socio, 
+        a.Clase,
+        a.FechaHoraEntrada
+      FROM Asistencias a
+      INNER JOIN Socios s ON a.IdSocio = s.IdSocio
+      WHERE CAST(a.FechaHoraEntrada AS DATE) = CAST(GETDATE() AS DATE)
+      ORDER BY a.IdAsistencia DESC
+    `);
+    res.json(result.recordset);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json([]);
+  }
+});
+
+
+
+
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {

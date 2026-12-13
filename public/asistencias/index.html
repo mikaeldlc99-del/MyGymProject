@@ -17,11 +17,12 @@
             <form action="" class="form-grid" id="formAsistencia">
                 <!-- Cajas de solo lectura (pueden ser <input readonly> o <label>) -->
                 <div class="fila-datos">
-                    <label class="requerido">DNI de Socio</label>
-                    <input type="text" id="dniSocio" placeholder="Ingresar DNI de Socio.." />
-                    <button type="submit" class="btn-registrar">Registrar Asistencia</button>
+                    <label for="dni" class="requerido">DNI de Socio</label>
+                    <input type="text" id="dni" placeholder="Ingresar DNI de Socio.." />
+                    <button type="submit" class="btn-registrar">Verificar e Ingresar
+                    </button>
                 </div>
-                <div class="mensaje">
+                <div class="mensaje" id="mensaje">
 
                 </div>
             </form>
@@ -39,7 +40,7 @@
                             <th class="col-center">Fecha Asistencia</th>
                         </tr>
                     </thead>
-                    <tbody id="cuerpoTabla">
+                    <tbody id="tabla-asistencias">
                     </tbody>
                 </table>
             </div>
