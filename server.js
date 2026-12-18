@@ -9,8 +9,41 @@ app.use(express.json());
 app.use(express.static('public')); // Sirve tus archivos HTML, CSS y JS
 
 app.get('/', (req, res) => {
-  res.redirect('/socios');
+  res.redirect('/login'); // Redirige a la página de login
 });
+
+///////////////////////////////////////////////////////////////////////////////////////
+// LOGIN / USUARIOS
+///////////////////////////////////////////////////////////////////////////////////////
+app.post('/api/login', async (req, res) => {
+  const { correo, password } = req.body;
+
+  try {
+    const pool = await poolPromise;
+    const result = await pool.request()
+      .input('Correo', sql.VarChar(100), correo)
+      .input('Password', sql.VarChar(100), password)
+      .query(`
+        SELECT IdUsuario, Nombre, Correo, Rol 
+        FROM Usuarios 
+        WHERE Correo = @Correo AND Password = @Password AND Activo = 1
+      `);
+
+    if (result.recordset.length === 0) {
+      return res.status(401).json({ ok: false, mensaje: 'Correo o contraseña incorrectos.' });
+    }
+
+    res.json({
+      ok: true,
+      usuario: result.recordset[0]
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ ok: false, mensaje: 'Error en el servidor al iniciar sesión.' });
+  }
+});
+
+
 
 ///////////////////////////////////////////////////////////////////////////////////////
 //SOCIOS
