@@ -260,6 +260,132 @@ app.post('/api/suscripciones', async (req, res) => {
 });
 
 
+// 1. Verificar si el socio tiene una suscripción 'Vigente' en SQL Server
+app.get('/api/socios/:id/suscripcion-activa', async (req, res) => {
+    const { id } = req.params;
+    try {
+        const pool = await poolPromise;
+        const result = await pool.request()
+            .input('IdSocio', sql.Int, id)
+            .query("SELECT TOP 1 IdSuscripcion FROM Suscripciones WHERE IdSocio = @IdSocio AND Estado = 'Vigente'");
+
+        res.json({ tieneActiva: result.recordset.length > 0 });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: 'Error al verificar suscripción' });
+    }
+});
+
+// 2. Desactivar al socio (Estado = 0) y cancelar su suscripción vigente si existe (con transacción)
+app.put('/api/socios/:id/desactivar', async (req, res) => {
+    const { id } = req.params;
+    const pool = await poolPromise;
+    const transaction = new sql.Transaction(pool);
+
+    try {
+        await transaction.begin();
+
+        // Pasar al socio a Inactivo (0)
+        await transaction.request()
+            .input('IdSocio', sql.Int, id)
+            .query('UPDATE Socios SET Estado = 0 WHERE IdSocio = @IdSocio');
+
+        // Cancelar cualquier suscripción 'Vigente' que tenga ese socio
+        await transaction.request()
+            .input('IdSocio', sql.Int, id)
+            .query("UPDATE Suscripciones SET Estado = 'Cancelada' WHERE IdSocio = @IdSocio AND Estado = 'Vigente'");
+
+        await transaction.commit();
+        res.json({ mensaje: 'Socio desactivado y suscripción activa cancelada correctamente' });
+    } catch (error) {
+        await transaction.rollback();
+        console.error(error);
+        res.status(500).json({ error: 'Error al desactivar socio y cancelar suscripción' });
+    }
+});
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+// ASISTENCIAS
+///////////////////////////////////////////////////////////////////////////////////////
+
+// 1. Registrar asistencia por DNI
+app.post('/api/asistencias', async (req, res) => {
+  const { dni, clase } = req.body;
+  try {
+    const pool = await poolPromise;
+
+    // Vencer suscripciones cuya FechaFin ya pasó
+    await pool.request().query(`
+      UPDATE Suscripciones 
+      SET Estado = 'Vencida' 
+      WHERE Estado = 'Vigente' AND FechaFin < CAST(GETDATE() AS DATE)
+    `);
+
+    // Buscar al socio por DNI y verificar si tiene suscripción 'Vigente'
+    const socioResult = await pool.request()
+      .input('dni', sql.VarChar(15), dni)
+      .query(`
+        SELECT s.IdSocio, s.Nombres, s.Apellidos, p.NombrePlan
+        FROM Socios s
+        LEFT JOIN Suscripciones sub ON s.IdSocio = sub.IdSocio AND sub.Estado = 'Vigente'
+        LEFT JOIN Planes p ON sub.IdPlan = p.IdPlan
+        WHERE s.DNI = @dni
+      `);
+
+    if (socioResult.recordset.length === 0) {
+      return res.status(404).json({ ok: false, mensaje: 'No se encontró ningún socio con ese DNI.' });
+    }
+
+    const socio = socioResult.recordset[0];
+
+    if (!socio.NombrePlan) {
+      return res.status(400).json({ 
+        ok: false, 
+        mensaje: `El socio ${socio.Nombres} ${socio.Apellidos} no tiene una suscripción vigente.` 
+      });
+    }
+
+    // Insertar en Asistencias
+    await pool.request()
+      .input('IdSocio', sql.Int, socio.IdSocio)
+      .input('Clase', sql.VarChar(100), clase || 'Acceso General')
+      .query('INSERT INTO Asistencias (IdSocio, Clase, FechaHoraEntrada) VALUES (@IdSocio, @Clase, GETDATE())');
+
+    res.json({
+      ok: true,
+      socio: `${socio.Nombres} ${socio.Apellidos}`,
+      plan: socio.NombrePlan
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ ok: false, mensaje: 'Error en el servidor al registrar asistencia.' });
+  }
+});
+
+// 2. Obtener asistencias de hoy
+app.get('/api/asistencias/hoy', async (req, res) => {
+  try {
+    const pool = await poolPromise;
+    const result = await pool.request().query(`
+      SELECT 
+        a.IdAsistencia, 
+        s.Nombres + ' ' + s.Apellidos AS Socio, 
+        a.Clase,
+        a.FechaHoraEntrada
+      FROM Asistencias a
+      INNER JOIN Socios s ON a.IdSocio = s.IdSocio
+      WHERE CAST(a.FechaHoraEntrada AS DATE) = CAST(GETDATE() AS DATE)
+      ORDER BY a.IdAsistencia DESC
+    `);
+    res.json(result.recordset);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json([]);
+  }
+});
+
+
 
 
 
