@@ -9,6 +9,19 @@ const inputFechaInicio = document.getElementById('fechaInicio');
 const inputFechaFin = document.getElementById('fechaFin');
 const inputMontoCobrar = document.getElementById('montoCobrar');
 
+// Verificar si hay sesión activa
+const usuarioActivo = JSON.parse(localStorage.getItem('usuarioGym'));
+if (!usuarioActivo) {
+  window.location.href = '/login';
+}
+
+// Función para cerrar sesión (puedes llamarla desde un botón onclick="cerrarSesion()")
+function cerrarSesion() {
+  localStorage.removeItem('usuarioGym');
+  window.location.href = '/login';
+}
+
+
 let listaSuscripciones = [];
 let listaPlanes = [];
 

@@ -2,6 +2,8 @@ const express = require('express');
 const cors = require('cors');
 require('dotenv').config();
 const { sql, poolPromise } = require('./db');
+const bcrypt = require('bcryptjs');
+
 
 const app = express();
 app.use(cors());
@@ -12,30 +14,42 @@ app.get('/', (req, res) => {
   res.redirect('/login'); // Redirige a la página de login
 });
 
+
 ///////////////////////////////////////////////////////////////////////////////////////
-// LOGIN / USUARIOS
+// LOGIN / USUARIOS (Con clave encriptada)
 ///////////////////////////////////////////////////////////////////////////////////////
+// Validar inicio de sesión con bcrypt
 app.post('/api/login', async (req, res) => {
-  const { correo, password } = req.body;
+  const { usuario, clave } = req.body;
 
   try {
     const pool = await poolPromise;
     const result = await pool.request()
-      .input('Correo', sql.VarChar(100), correo)
-      .input('Password', sql.VarChar(100), password)
+      .input('NombreUsuario', sql.VarChar(50), usuario)
       .query(`
-        SELECT IdUsuario, Nombre, Correo, Rol 
+        SELECT IdUsuario, NombreUsuario, ClaveHash, Rol 
         FROM Usuarios 
-        WHERE Correo = @Correo AND Password = @Password AND Activo = 1
+        WHERE NombreUsuario = @NombreUsuario
       `);
 
     if (result.recordset.length === 0) {
-      return res.status(401).json({ ok: false, mensaje: 'Correo o contraseña incorrectos.' });
+      return res.status(401).json({ ok: false, mensaje: 'Usuario o contraseña incorrectos.' });
+    }
+
+    const userDB = result.recordset[0];
+    const claveValida = await bcrypt.compare(clave, userDB.ClaveHash);
+
+    if (!claveValida) {
+      return res.status(401).json({ ok: false, mensaje: 'Usuario o contraseña incorrectos.' });
     }
 
     res.json({
       ok: true,
-      usuario: result.recordset[0]
+      usuario: {
+        IdUsuario: userDB.IdUsuario,
+        NombreUsuario: userDB.NombreUsuario,
+        Rol: userDB.Rol
+      }
     });
   } catch (error) {
     console.error(error);

@@ -1,0 +1,59 @@
+.main-container {
+  padding: 20px;
+  background-color: #f8fafc;
+  min-height: 100vh;
+}
+
+h1 {
+  text-align: center;
+  color: #1e293b;
+  margin-bottom: 40px;
+}
+
+.panel-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  max-width: 900px;
+  margin: 40px auto;
+}
+
+.tarjeta-modulo {
+  background: #ffffff;
+  border: 2px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 40px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  text-decoration: none;
+  color: #1e293b;
+  font-weight: 700;
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.tarjeta-modulo:hover {
+  transform: translateY(-5px);
+  border-color: #06b6d4;
+}
+
+/* Tamaño gigante para todos los íconos */
+.tarjeta-modulo i {
+  font-size: 75px;
+}
+
+img {
+  width: 80%;
+  height: 80%;
+  object-fit: cover;
+
+}
+
+/* Color personalizado para cada sección */
+.icono-socio { color: #3b82f6; }       /* Azul */
+.icono-suscripcion { color: #f59e0b; } /* Naranja */
+.icono-asistencia { color: #10b981; }  /* Verde */
+.icono-plan { color: #ef4444; }        /* Rojo */
+.icono-pago { color: #8b5cf6; }        /* Morado */
+.icono-usuario { color: #06b6d4; }     /* Celeste */

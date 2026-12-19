@@ -5,6 +5,19 @@ const idSocioEditando = document.getElementById('idSocioEditando');
 const btnGuardar = document.getElementById('btnGuardar');
 const btnCancelar = document.getElementById('btnCancelar');
 
+// Verificar si hay sesión activa
+const usuarioActivo = JSON.parse(localStorage.getItem('usuarioGym'));
+if (!usuarioActivo) {
+  window.location.href = '/login';
+}
+
+// Función para cerrar sesión (puedes llamarla desde un botón onclick="cerrarSesion()")
+function cerrarSesion() {
+  localStorage.removeItem('usuarioGym');
+  window.location.href = '/login';
+}
+
+
 let listaSocios = [];
 
 document.addEventListener('DOMContentLoaded', cargarSocios);

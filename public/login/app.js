@@ -1,14 +1,14 @@
 const formLogin = document.querySelector('form');
-const inputCorreo = document.querySelector('input[type="email"]');
-const inputPassword = document.querySelector('input[type="password"]');
+const inputUsuario = document.getElementById('usuario');
+const inputClave = document.getElementById('clave');
 
 formLogin.addEventListener('submit', async (e) => {
   e.preventDefault();
 
-  const correo = inputCorreo.value.trim();
-  const password = inputPassword.value.trim();
+  const usuario = inputUsuario.value.trim();
+  const clave = inputClave.value.trim();
 
-  if (!correo || !password) {
+  if (!usuario || !clave) {
     alert('Por favor, completa todos los campos.');
     return;
   }
@@ -17,17 +17,16 @@ formLogin.addEventListener('submit', async (e) => {
     const res = await fetch('/api/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ correo, password })
+      body: JSON.stringify({ usuario, clave })
     });
 
     const data = await res.json();
 
     if (data.ok) {
-      // Guardar sesión básica en el navegador y entrar al sistema
       localStorage.setItem('usuarioGym', JSON.stringify(data.usuario));
-      window.location.href = '/socios';
+      window.location.href = '/menu';
     } else {
-      alert(data.mensaje || 'Credenciales incorrectas');
+      alert(data.mensaje || 'Usuario o contraseña incorrectos');
     }
   } catch (error) {
     console.error(error);
