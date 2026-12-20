@@ -400,6 +400,23 @@ app.get('/api/asistencias/hoy', async (req, res) => {
 });
 
 
+///////////////////////////////////////////////////////////////////////////////////////
+// USUARIOS
+///////////////////////////////////////////////////////////////////////////////////////
+app.get('/api/usuarios', async (req, res) => {
+  try {
+    const pool = await poolPromise;
+    const result = await pool.request().query(`
+      SELECT IdUsuario, NombreUsuario, Rol 
+      FROM Usuarios 
+      ORDER BY IdUsuario DESC
+    `);
+    res.json(result.recordset);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Error al obtener los usuarios' });
+  }
+});
 
 
 

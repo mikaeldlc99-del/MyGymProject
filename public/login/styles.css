@@ -93,3 +93,16 @@ textarea:focus {
 .btn-primario:hover {
   background-color: var(--azul-hover);
 }
+
+.alerta-oculto {
+  display: none;
+  background-color: rgba(239, 68, 68, 0.15);
+  border: 1px solid #ef4444;
+  color: #fca5a5;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  margin-bottom: 16px;
+  text-align: center;
+}
+

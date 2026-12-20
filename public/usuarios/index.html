@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="../general-styles.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <title>Document</title>
+  </head>
+  <body>
+    <div class="container">
+      <header class="top-nav">
+        <h1>MyGymProject — Registro y Control de Usuarios</h1>
+        <nav class="nav-links">
+          <a href="/menu">Panel principal</a>
+          <a href="/socios">Socios</a>
+          <a href="/suscripciones">Suscripciones</a>
+          <a href="/asistencias">Asistencia</a>
+          <a href="/usuarios" class="active">Usuarios</a>
+          <a href="#" onclick="cerrarSesion()">Salir</a>
+        </nav>
+      </header>
+
+      <div class="card">
+        <h3 id="tituloForm">Registrar/Editar Usuario</h3>
+        <form id="formUsuario" class="form-grid">
+          <input type="hidden" id="idUsuarioEditando" />
+
+          <div class="form-group">
+            <label for="">Nombre de Usuario <span style="color: red;">*</span></label>
+            <input type="text" id="nombres" placeholder="Nombres *" required />
+          </div>
+
+          <div class="form-group">
+            <label for="">Contraseña <span style="color: red;">*</span></label>
+            <input
+              type="password"
+              id="contrasena"
+              placeholder="Contraseña *"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="">Rol <span style="color: red;">*</span></label>
+            <select name="" id="">
+              <option value="administrador">Administrador</option>
+              <option value="usuario">Recepcion</option>
+              <option value="entrenador">Entrenador</option>
+            </select>
+          </div>
+
+          <div class="btn-group">
+            <button type="submit" id="btnGuardar">Guardar Usuario</button>
+            <button type="button" id="btnCancelar" class="btn-cancel">Cancelar</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Lista de Usuarios</h3>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th class="col-center">ID</th>
+                <th>Nombre de Usuario</th>
+                <th class="col-center">Rol</th>
+                <th class="col-center">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tablaUsuarios"></tbody>
+          </table>
+        </div>
+
+
+      </div>
+
+    </div>
+    <script src="app.js"></script>
+  </body>
+</html>

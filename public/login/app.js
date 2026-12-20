@@ -1,17 +1,13 @@
-const formLogin = document.querySelector('form');
+const formLogin = document.getElementById('formLogin');
 const inputUsuario = document.getElementById('usuario');
 const inputClave = document.getElementById('clave');
+const alertaLogin = document.getElementById('alertaLogin');
 
 formLogin.addEventListener('submit', async (e) => {
   e.preventDefault();
 
   const usuario = inputUsuario.value.trim();
   const clave = inputClave.value.trim();
-
-  if (!usuario || !clave) {
-    alert('Por favor, completa todos los campos.');
-    return;
-  }
 
   try {
     const res = await fetch('/api/login', {
@@ -26,10 +22,12 @@ formLogin.addEventListener('submit', async (e) => {
       localStorage.setItem('usuarioGym', JSON.stringify(data.usuario));
       window.location.href = '/menu';
     } else {
-      alert(data.mensaje || 'Usuario o contraseña incorrectos');
+      alertaLogin.textContent = data.mensaje || 'Usuario o contraseña incorrectos.';
+      alertaLogin.style.display = 'block';
     }
   } catch (error) {
     console.error(error);
-    alert('Error de conexión con el servidor.');
+    alertaLogin.textContent = 'Error de conexión con el servidor.';
+    alertaLogin.style.display = 'block';
   }
 });
