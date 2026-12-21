@@ -4,6 +4,9 @@ const tituloForm = document.getElementById('tituloForm');
 const idUsuarioEditando = document.getElementById('idUsuarioEditando');
 const btnGuardar = document.getElementById('btnGuardar');
 const btnCancelar = document.getElementById('btnCancelar');
+const inputNombreUsuario = document.getElementById('nombres');
+const inputContrasena = document.getElementById('contrasena');
+const selectRol = document.getElementById('rol');
 
 // Verificar si hay sesión activa
 const usuarioActivo = JSON.parse(localStorage.getItem('usuarioGym'));
@@ -47,3 +50,25 @@ async function cargarUsuarios() {
         console.error('Error al cargar Usuarios:', error);
     }
 }
+
+// 1. Cargar datos en el formulario al hacer clic en "Editar"
+function editarUsuario(id) {
+  const usuario = listaUsuarios.find(u => u.IdUsuario === id);
+  if (!usuario) return;
+
+  idUsuarioEditando.value = usuario.IdUsuario;
+  inputNombreUsuario.value = usuario.NombreUsuario;
+  selectRol.value = usuario.Rol;
+
+  // Contraseña opcional al editar
+  inputContrasena.value = '';
+  inputContrasena.required = false;
+  inputContrasena.placeholder = 'Dejar en blanco para mantener actual';
+
+  tituloForm.textContent = `Editando Usuario #${usuario.IdUsuario}`;
+  btnGuardar.textContent = 'Actualizar Usuario';
+  btnCancelar.style.display = 'inline-block';
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+

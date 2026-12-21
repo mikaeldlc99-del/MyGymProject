@@ -3,6 +3,7 @@ const cors = require('cors');
 require('dotenv').config();
 const { sql, poolPromise } = require('./db');
 const bcrypt = require('bcryptjs');
+const { pool } = require('mssql');
 
 
 const app = express();
@@ -18,7 +19,7 @@ app.get('/', (req, res) => {
 ///////////////////////////////////////////////////////////////////////////////////////
 // LOGIN / USUARIOS (Con clave encriptada)
 ///////////////////////////////////////////////////////////////////////////////////////
-// Validar inicio de sesión con bcrypt
+// 1.Validar inicio de sesión con bcrypt
 app.post('/api/login', async (req, res) => {
   const { usuario, clave } = req.body;
 
@@ -57,6 +58,56 @@ app.post('/api/login', async (req, res) => {
   }
 });
 
+
+// 3. Editar datos de un usuario existente
+app.put('/api/usuarios/:id', async (req, res) => {
+    const { id } = req.params;
+    const { NombreUsuario, Rol, Clave } = req.body;
+
+    if (!NombreUsuario || !Rol) {
+        return res.status(400).json({ error: 'Nombre de usuario y Rol son obligatorios.' });
+    }
+
+    try {
+        const pool = await poolPromise;
+
+        // CASO 1: El usuario SÍ escribió una contraseña nueva
+        if (Clave && Clave.trim() !=='') {
+            const claveHash = await bcrypt.hash(Clave, 10)
+            
+            await pool.request()
+                .input('IdUsuario', sql.Int, id)
+                .input('NombreUsuario', sql.VarChar(50), NombreUsuario)
+                .input('ClaveHash', sql.VarChar(255), claveHash)
+                .input('Rol', sql.VarChar(20), Rol)
+                .query(`
+                    UPDATE Usuarios
+                    SET NombreUsuario = @NombreUsuario,
+                        ClaveHash = @ClaveHash,
+                        Rol = @Rol
+                    WHERE IdUsuario = @IdUsuario
+                `);
+        }
+        // CASO 2: El campo contraseña quedó vacío -> NO tocamos ClaveHash
+            else {
+            await pool.request()
+                .input('IdUsuario', sql.Int, id)
+                .input('NombreUsuario', sql.VarChar(50), NombreUsuario)
+                .input('Rol', sql.VarChar(20), Rol)
+                .query(`
+                UPDATE Usuarios
+                SET NombreUsuario = @NombreUsuario,
+                    Rol = @Rol
+                WHERE IdUsuario = @IdUsuario
+                `);
+            }
+
+            res.json({ mensaje: 'Usuario actualizado correctamente' });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: 'Error al actualizar el usuario' });
+    }
+});
 
 
 ///////////////////////////////////////////////////////////////////////////////////////

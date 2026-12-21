@@ -70,7 +70,7 @@ function prepararEdicion(id) {
     document.getElementById('correo').value = socio.Correo || '';
 
     tituloForm.textContent = `Editando Socio #${socio.IdSocio}`;
-    btnGuardar.textContent = 'Guardar Cambios';
+    btnGuardar.textContent = 'Actualizar Socio';
     if (btnCancelar) btnCancelar.style.display = 'inline-block';
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
