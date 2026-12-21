@@ -22,7 +22,6 @@
 }
 
 
-
 .form-group {
   display: flex;
   flex-direction: column;
@@ -36,7 +35,7 @@ input, select {
   font-size: 14px;
 }
 
-button {
+.btn-guardar {
   background: var(--azul-primario);
   color: white;
   border: none;
@@ -47,7 +46,7 @@ button {
   font-size: 14px;
 }
 
-button:hover {
+.btn-guardar:hover {
   background: var(--azul-hover);
 }
 
@@ -77,4 +76,27 @@ tbody tr:hover {
 .col-center {
   text-align: center;
   white-space: nowrap;
+}
+
+
+.btn-sm {
+  padding: 5px 10px;
+  font-size: 12px;
+  border-radius: 4px;
+}
+
+.btn-edit {
+  background: #2563eb;
+}
+
+.btn-edit:hover {
+  background: #1d4ed8;
+}
+
+.btn-delete {
+  background: #d97706;
+}
+
+.btn-delete:hover {
+  background: #b45309;
 }

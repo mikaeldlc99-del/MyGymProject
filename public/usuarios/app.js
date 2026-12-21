@@ -36,9 +36,9 @@ async function cargarUsuarios() {
                     <td class="col-center">${usuario.IdUsuario}</td>
                     <td>${usuario.NombreUsuario}</td>
                     <td>${usuario.Rol}</td>
-                    <td>
-                        <button class="btn btn-primary btn-sm" onclick="editarUsuario(${usuario.IdUsuario})">Editar</button>
-                        <button class="btn btn-danger btn-sm" onclick="eliminarUsuario(${usuario.IdUsuario})">Eliminar</button>
+                    <td class="col-center">
+                        <button class="btn-sm btn btn-edit btn-sm" onclick="editarUsuario(${usuario.IdUsuario})">Editar</button>
+                        <button class="btn-sm btn btn-delete btn-sm" onclick="eliminarUsuario(${usuario.IdUsuario})">Eliminar</button>
                     </td>
                 </tr>
             `;
