@@ -1,3 +1,5 @@
+const e = require("cors");
+
 const tablaUsuarios = document.getElementById('tablaUsuarios');
 const formUsuario = document.getElementById('formUsuario');
 const tituloForm = document.getElementById('tituloForm');
@@ -72,3 +74,50 @@ function editarUsuario(id) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+// Resetear el formulario a modo creación
+function cancelarEdicion() {
+    formUsuario.reset();
+    idUsuarioEditando.value = '';
+    tituloForm.textContent = 'Registrar Usuario';
+    btnGuardar.textContent = 'Guardar usuario';
+    if(btnCancelar) btnCancelar.style = 'none';
+}
+
+if (btnCancelar) {
+    btnCancelar.addEventListener('click', cancelarEdicion);
+}
+
+// Guardar (Crea si no hay ID, Actualiza si hay ID en edición)
+formUsuario.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const id = idUsuarioEditando.value;
+    const datosUsuarrio = {
+        Nombres: document.getElementById('nombres').value.trim(),
+        Contraseña: document.getElementById('contrasena').value.trim(),
+        Rol: document.getElementById('rol').value.trim()
+    };
+
+    const url = id ? `/api/usuarios/${id}` : '/api/usuarios';
+    const metodo = id? 'PUT' : 'POST';
+
+    try {
+        const res = await fetch(url, {
+            method: metodo,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(datosUsuarrio)
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+                alert('Datos del usuario actualizados.');
+                cancelarEdicion();
+                cargarUsuarios();
+                alert(data.error || 'No se pudo guardar el Usuario');
+            }
+        }catch (error) {
+            console.error('Error al guardar:', error);
+            alert('Error de conexión con el servidor');
+    }
+});

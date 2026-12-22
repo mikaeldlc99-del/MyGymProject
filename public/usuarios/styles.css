@@ -50,7 +50,14 @@ input, select {
   background: var(--azul-hover);
 }
 
+.btn-cancel {
+  background: #64748b;
+  display: none;
+}
 
+.btn-cancel:hover {
+  background: #475569;
+}
 
 table {
   width: 100%;

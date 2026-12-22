@@ -102,7 +102,15 @@ formSocio.addEventListener('submit', async (e) => {
     };
 
     const url = id ? `/api/socios/${id}` : '/api/socios';
+    /*
+    • Si hay id: Usa `/api/socios/${id}` (ej. /api/socios/5) para apuntar al registro específico.
+	• Si NO hay id: Usa '/api/socios' para crear uno nuevo.
+    */
     const metodo = id ? 'PUT' : 'POST';
+    /*
+    • Si hay id: Elige 'PUT' (el método HTTP para actualizar datos).
+    • Si NO hay id: Elige 'POST' (el método HTTP para guardar datos nuevos).
+    */
 
     try {
         const res = await fetch(url, {
