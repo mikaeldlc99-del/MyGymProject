@@ -1,4 +1,3 @@
-const e = require("cors");
 
 const tablaUsuarios = document.getElementById('tablaUsuarios');
 const formUsuario = document.getElementById('formUsuario');
@@ -92,32 +91,66 @@ formUsuario.addEventListener('submit', async (e) => {
     e.preventDefault();
 
     const id = idUsuarioEditando.value;
-    const datosUsuarrio = {
-        Nombres: document.getElementById('nombres').value.trim(),
-        Contraseña: document.getElementById('contrasena').value.trim(),
+    const datosUsuario = {
+        NombreUsuario: document.getElementById('nombres').value.trim(),
+        Clave: document.getElementById('contrasena').value.trim(),
         Rol: document.getElementById('rol').value.trim()
     };
 
     const url = id ? `/api/usuarios/${id}` : '/api/usuarios';
-    const metodo = id? 'PUT' : 'POST';
+    const metodo = id ? 'PUT' : 'POST';
 
     try {
         const res = await fetch(url, {
             method: metodo,
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(datosUsuarrio)
+            body: JSON.stringify(datosUsuario)
         });
 
         const data = await res.json();
 
         if (res.ok) {
-                alert('Datos del usuario actualizados.');
-                cancelarEdicion();
-                cargarUsuarios();
-                alert(data.error || 'No se pudo guardar el Usuario');
-            }
-        }catch (error) {
-            console.error('Error al guardar:', error);
-            alert('Error de conexión con el servidor');
+            alert(id ? 'Datos del usuario actualizados.' : 'Usuario registrado correctamente.');
+            cancelarEdicion();
+            cargarUsuarios();
+        } else {
+            alert(data.error || 'No se pudo guardar el Usuario');
+        }
+    } catch (error) {
+        console.error('Error al guardar:', error);
+        alert('Error de conexión con el servidor');
     }
 });
+
+
+async function eliminarUsuario(id) {
+  // Evitar que el usuario logueado borre su propia cuenta por accidente
+  if (usuarioActivo && usuarioActivo.IdUsuario === id) {
+    alert('No puedes eliminar el usuario con el que tienes sesión iniciada.');
+    return;
+  }
+
+  if (!confirm('¿Estás seguro de que deseas eliminar este usuario?')) {
+    return;
+  }
+
+  try {
+    const res = await fetch(`/api/usuarios/${id}`, {
+      method: 'DELETE'
+    });
+
+    const data = await res.json();
+
+    if (res.ok) {
+      alert('Usuario eliminado correctamente.');
+      cargarUsuarios(); // Recarga la tabla automáticamente
+    } else {
+      alert(data.error || 'No se pudo eliminar el usuario.');
+    }
+  } catch (error) {
+    console.error('Error al eliminar usuario:', error);
+    alert('Error de conexión con el servidor.');
+  }
+}
+
+

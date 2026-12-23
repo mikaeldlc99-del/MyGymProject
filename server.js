@@ -454,6 +454,7 @@ app.get('/api/asistencias/hoy', async (req, res) => {
 ///////////////////////////////////////////////////////////////////////////////////////
 // USUARIOS
 ///////////////////////////////////////////////////////////////////////////////////////
+// 1. Listar todos los usuarios
 app.get('/api/usuarios', async (req, res) => {
   try {
     const pool = await poolPromise;
@@ -468,6 +469,102 @@ app.get('/api/usuarios', async (req, res) => {
     res.status(500).json({ error: 'Error al obtener los usuarios' });
   }
 });
+
+// 2. Registrar un nuevo usuario (encriptando contraseña con bcrypt)
+app.post('/api/usuarios', async (req, res) => {
+  const { NombreUsuario, Clave, Rol } = req.body;
+
+  if (!NombreUsuario || !Clave || !Rol) {
+    return res.status(400).json({ error: 'Todos los campos son obligatorios.' });
+  }
+
+  try {
+    const pool = await poolPromise;
+    const claveHash = await bcrypt.hash(Clave, 10);
+
+    await pool.request()
+      .input('NombreUsuario', sql.VarChar(50), NombreUsuario)
+      .input('ClaveHash', sql.VarChar(255), claveHash)
+      .input('Rol', sql.VarChar(20), Rol)
+      .query(`
+        INSERT INTO Usuarios (NombreUsuario, ClaveHash, Rol)
+        VALUES (@NombreUsuario, @ClaveHash, @Rol)
+      `);
+
+    res.status(201).json({ mensaje: 'Usuario registrado correctamente' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Error al registrar el usuario' });
+  }
+});
+
+// 3. Actualizar usuario existente
+app.put('/api/usuarios/:id', async (req, res) => {
+  const { id } = req.params;
+  const { NombreUsuario, Rol, Clave } = req.body;
+
+  if (!NombreUsuario || !Rol) {
+    return res.status(400).json({ error: 'Nombre de usuario y Rol son obligatorios.' });
+  }
+
+  try {
+    const pool = await poolPromise;
+
+    if (Clave && Clave.trim() !== '') {
+      const claveHash = await bcrypt.hash(Clave, 10);
+      await pool.request()
+        .input('IdUsuario', sql.Int, id)
+        .input('NombreUsuario', sql.VarChar(50), NombreUsuario)
+        .input('ClaveHash', sql.VarChar(255), claveHash)
+        .input('Rol', sql.VarChar(20), Rol)
+        .query(`
+          UPDATE Usuarios
+          SET NombreUsuario = @NombreUsuario, ClaveHash = @ClaveHash, Rol = @Rol
+          WHERE IdUsuario = @IdUsuario
+        `);
+    } else {
+      await pool.request()
+        .input('IdUsuario', sql.Int, id)
+        .input('NombreUsuario', sql.VarChar(50), NombreUsuario)
+        .input('Rol', sql.VarChar(20), Rol)
+        .query(`
+          UPDATE Usuarios
+          SET NombreUsuario = @NombreUsuario, Rol = @Rol
+          WHERE IdUsuario = @IdUsuario
+        `);
+    }
+
+    res.json({ mensaje: 'Usuario actualizado correctamente' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Error al actualizar el usuario' });
+  }
+});
+
+// 4. Eliminar usuario
+app.delete('/api/usuarios/:id', async (req, res) => {
+  const { id } = req.params;
+  try {
+    const pool = await poolPromise;
+    await pool.request()
+      .input('IdUsuario', sql.Int, id)
+      .query('DELETE FROM Usuarios WHERE IdUsuario = @IdUsuario');
+
+    res.json({ mensaje: 'Usuario eliminado correctamente' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Error al eliminar el usuario' });
+  }
+});
+
+
+
+
+
+
+
+
+
 
 
 

@@ -67,13 +67,22 @@ async function cargarAsistenciasHoy() {
     const lista = await res.json();
 
     tbody.innerHTML = lista.map(item => {
-      const fecha = new Date(item.FechaHoraEntrada).toLocaleDateString('es-PE');
+      const fechaHora = new Date(item.FechaHoraEntrada).toLocaleString('es-PE', {
+        timeZone: 'UTC',
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true
+      });
+
       return `
         <tr>
           <td class="col-center">${item.IdAsistencia}</td>
           <td>${item.Socio}</td>
           <td class="col-center">${item.Clase}</td>
-          <td class="col-center">${fecha}</td>
+          <td class="col-center">${fechaHora}</td>
         </tr>
       `;
     }).join('');
@@ -81,3 +90,4 @@ async function cargarAsistenciasHoy() {
     console.error('Error al cargar asistencias:', err);
   }
 }
+
