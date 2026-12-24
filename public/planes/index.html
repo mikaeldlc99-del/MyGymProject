@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="stylesheet" href="../general-styles.css" />
     <link rel="stylesheet" href="styles.css" />
-    <link rel="icon" href="data:,">
+    <link rel="icon" href="data:," />
     <title>MyGymProject - Gestión de Planes</title>
   </head>
   <body>
@@ -22,40 +22,60 @@
           <a href="#" onclick="cerrarSesion()">Salir</a>
         </nav>
       </header>
-    </div>
 
-    <div class="card">
-      <h3 id="tituloForm">Registrar/Editar Plan</h3>
-      <form id="formPlanes" class="form-grid">
-        <input type="hidden" id="idPlanEditando" />
+      <div class="card">
+        <h3 id="tituloForm">Registrar / Editar Plan</h3>
+        <form id="formPlanes" class="form-grid">
+          <input type="hidden" id="idPlanEditando" />
 
-        <div class="form-group">
-            <label for="">Nombre de Plan <span style="color: red;">*</span></label>
-          <input type="text" id="nombrePlan" placeholder="Plan Mensual Musculación"/>
-        </div>
+          <div class="form-group">
+            <label for="nombrePlan">Nombre de Plan <span style="color: red;">*</span></label>
+            <input type="text" id="nombrePlan" placeholder="Ej. Plan Mensual Musculación" required />
+          </div>
 
-        <div class="form-group">
-            <label for="">Duración (Días) <span style="color: red;">*</span></label>
-            <input type="text" id="duracion"/>
-        </div>
+          <div class="form-group">
+            <label for="duracion">Duración (Días) <span style="color: red;">*</span></label>
+            <input type="number" id="duracion" min="1" placeholder="Ej. 30" required />
+          </div>
 
-        <div class="form-group">
-            <label for="">Precio(S/) <span style="color: red;">*</span></label>
-            <input type="text" id="precio"/>
-        </div>
+          <div class="form-group">
+            <label for="precio">Precio (S/) <span style="color: red;">*</span></label>
+            <input type="number" id="precio" step="0.01" min="0" placeholder="Ej. 80.00" required />
+          </div>
 
-        <div class="form-group">
-            <label for="">Descripción (Opcional)</label>
-            <input type="text" id="duracion"/>
-        </div>
+          <div class="form-group">
+            <label for="descripcion">Descripción (Opcional)</label>
+            <input type="text" id="descripcion" placeholder="Ej. Acceso total a sala de pesas" />
+          </div>
 
-        <div class="btn-group">
+          <div class="btn-group">
             <button type="submit" id="btnGuardar" class="btn-guardar">Guardar Plan</button>
             <button type="button" id="btnCancelar" class="btn-cancel">Cancelar</button>
           </div>
+        </form>
+      </div>
 
-      </form>
+      <div class="card">
+        <h3>Planes Disponibles</h3>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th class="col-center">ID</th>
+                <th>Nombre del Plan</th>
+                <th class="col-center">Duración (Días)</th>
+                <th class="col-center">Precio</th>
+                <th>Descripción</th>
+                <th class="col-center">Estado</th>
+                <th class="col-center">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tablaPlanes"></tbody>
+          </table>
+        </div>
+      </div>
     </div>
 
+    <script src="app.js"></script>
   </body>
 </html>

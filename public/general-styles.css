@@ -147,6 +147,10 @@ button:hover {
   background: #b45309;
 }
 
+.btn-delete {
+  background: #dc2626;
+}
+
 /* ====== TABLAS Y ESTADOS ====== */
 table {
   width: 100%;

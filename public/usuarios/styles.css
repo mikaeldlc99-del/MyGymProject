@@ -1,7 +1,6 @@
 .form-grid {
-  display: flex !important;
-  flex-wrap: wrap;
-  justify-content: center !important;
+  display: grid !important;
+  grid-template-columns: 1fr 1fr 1fr auto;
   align-items: flex-end !important;
   gap: 16px;
   width: 100%;
@@ -10,13 +9,23 @@
 .form-group {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
-.btn-delete {
-  background: #ef4444;
+.form-group>label {
+  font-weight: 600;
+  font-size: 12px;
 }
 
-.btn-delete:hover {
-  background: #dc2626;
+.form-group input,
+.form-group select {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Adaptación para celulares o pantallas pequeñas */
+@media (max-width: 768px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
 }

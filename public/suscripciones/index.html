@@ -31,17 +31,24 @@
             <form action="" class="form-grid" id="formSuscripcion">
                 <!-- Fila 1: Etiquetas <select> -->
                 <div class="fila-selects">
-                    <select id="selectSocio" required>
-                        <option value="" disabled selected>Seleccionar Socio *</option>
-                    </select>
-
-                    <select id="selectPlan" required>
-                        <option value="" disabled selected>Seleccionar Plan *</option>
-                    </select>
-
-                    <select id="selectMetodoPago" required>
-                        <option value="" disabled selected>Método de Pago *</option>
-                    </select>
+                    <div class="form-group">
+                        <label for="">Socio <span style="color: red;">*</span></label>
+                        <select id="selectSocio" required>
+                            <option value="" disabled selected>Seleccionar Socio *</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="">Pago <span style="color: red;">*</span></label>
+                        <select id="selectPlan" required>
+                            <option value="" disabled selected>Seleccionar Plan *</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="">Plan <span style="color: red;">*</span></label>
+                        <select id="selectMetodoPago" required>
+                            <option value="" disabled selected>Método de Pago *</option>
+                        </select>
+                    </div>
                 </div>
 
                 <!-- Fila 2: Cajas de solo lectura (pueden ser <input readonly> o <label>) -->
