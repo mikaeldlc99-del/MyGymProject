@@ -1,4 +1,3 @@
-
 /* Asegura que el formulario apile las dos filas verticalmente y ocupe todo el ancho */
 form {
   display: flex !important;
@@ -6,8 +5,6 @@ form {
   width: 100%;
   gap: 15px;
 }
-
-
 
 /* Distribución en columnas */
 .fila-selects {
@@ -39,7 +36,7 @@ form {
   padding: 12px 14px;
   border: none;
   border-radius: 8px;
-  background-color: #e2e8f0; /* Fondo gris claro */
+  background-color: #e2e8f0;
   font-size: 14px;
   color: #1e293b;
   outline: none;
@@ -61,101 +58,27 @@ form {
   background-color: #0369a1;
 }
 
-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 10px;
-}
-th,
-td {
-  padding: 10px 12px;
-  border-bottom: 1px solid #e2e8f0;
-  text-align: left;
-}
-th {
-  background: #1e293b;
-  color: white;
-  font-size: 14px;
-}
-
-tbody tr:hover {
-  background-color: rgba(255, 255, 255, 0.03);
-}
-
-.col-center {
-  text-align: center;
-  white-space: nowrap;
-}
-
-.badge-activo,
-.badge-inactivo {
-    padding: 5px 12px;
-    border-radius: 20px;
-    font-size: 0.85rem;
-    font-weight: 700;
-    display: inline-block;
-    text-align: center;
-    min-width: 80px;
-}
-
-/* Verde para VIGENTE / Activo */
-.badge-activo {
-    background-color: #d4edda;
-    color: #155724;
-    border: 1px solid #c3e6cb;
-}
-
-/* Rojo para VENCIDA / Inactivo */
-.badge-inactivo {
-    background-color: #f8d7da;
-    color: #721c24;
-    border: 1px solid #f5c6cb;
-}
-
-/* Contenedor para que la tabla no se corte hacia la derecha */
-.table-responsive {
-  width: 100%;
-  overflow-x: auto;
-}
-
-/* Ordenar formulario y tabla en pantallas menores a 1000px */
+/* Ordenar formulario en pantallas menores a 1000px */
 @media (max-width: 1000px) {
   .fila-selects,
   .fila-datos {
-    grid-template-columns: repeat(2, 1fr); /* Pasa a 2 columnas en pantallas menores a 1000px */
-  }
-
-  .table-responsive table {
-    min-width: 700px; /* Mantiene las columnas legibles con scroll horizontal */
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 
 @media (max-width: 768px) {
-  .fila-selects,
-  .fila-datos {
-    grid-template-columns: repeat(2, 1fr); /* Pasa todo a 2 columnas en pantallas menores a 768px */
-  }
-
   .fila-selects > select {
     width: 100%;
     max-width: 100%;
     min-width: 0;
     box-sizing: border-box;
-    text-overflow: ellipsis; /* Corta textos largos con "..." si una opción es muy extensa */
+    text-overflow: ellipsis;
   }
-} 
+}
 
 @media (max-width: 500px) {
   .fila-selects,
   .fila-datos {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .fila-selects > select {
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    box-sizing: border-box;
-    text-overflow: ellipsis; /* Corta textos largos con "..." si una opción es muy extensa */
   }
 }

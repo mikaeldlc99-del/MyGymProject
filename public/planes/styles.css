@@ -1,0 +1,88 @@
+/* Paleta de colores centralizada */
+:root {
+  --bg-fondo: #0f172a;
+  --bg-tarjeta: #1e293b;
+  --bg-cabecera-tabla: #0b1120;
+  --texto-principal: #f8fafc;
+  --texto-secundario: #94a3b8;
+  --azul-primario: #3b82f6;
+  --azul-hover: #2563eb;
+  --celeste-editar: #0ea5e9;
+  --rojo-eliminar: #ef4444;
+  --borde: #334155;
+}
+
+
+
+.btn-guardar {
+  background: var(--azul-primario);
+  color: white;
+  border: none;
+  padding: 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.btn-guardar:hover {
+  background: var(--azul-hover);
+}
+
+.btn-cancel {
+  background: #64748b;
+  display: none;
+}
+
+.btn-cancel:hover {
+  background: #475569;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+th,
+td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: left;
+}
+th {
+  background: #1e293b;
+  color: white;
+  font-size: 14px;
+}
+
+tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.03);
+}
+
+.col-center {
+  text-align: center;
+  white-space: nowrap;
+}
+
+
+.btn-sm {
+  padding: 5px 10px;
+  font-size: 12px;
+  border-radius: 4px;
+}
+
+.btn-edit {
+  background: #2563eb;
+}
+
+.btn-edit:hover {
+  background: #1d4ed8;
+}
+
+.btn-delete {
+  background: #d97706;
+}
+
+.btn-delete:hover {
+  background: #b45309;
+}

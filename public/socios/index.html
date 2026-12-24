@@ -19,6 +19,7 @@
           <a href="/socios" class="active">Socios</a>
           <a href="/suscripciones">Suscripciones</a>
           <a href="/asistencias">Asistencia</a>
+          <a href="/planes/">Planes</a>
           <a href="/usuarios">Usuarios</a>
           <a href="#" onclick="cerrarSesion()">Salir</a>
         </nav>
@@ -28,11 +29,26 @@
       <h3 id="tituloForm">Nuevo Socio</h3>
       <form id="formSocio" class="form-grid">
         <input type="hidden" id="idSocioEditando">
-        <input type="text" id="nombres" placeholder="Nombres *" required />
-        <input type="text" id="apellidos" placeholder="Apellidos *" required />
-        <input type="text" id="dni" placeholder="DNI *" maxlength="15" required />
-        <input type="text" id="telefono" placeholder="Teléfono (Opcional)" />
-        <input type="email" id="correo" placeholder="Correo (Opcional)" />
+        <div class="form-group">
+          <label for="">Nombres</label>
+          <input type="text" id="nombres" placeholder="Nombres *" required />
+        </div>
+        <div class="form-group">
+          <label for="">Apellidos</label>
+          <input type="text" id="apellidos" placeholder="Apellidos *" required />
+        </div>
+        <div class="form-group">
+          <label for="">DNI</label>
+          <input type="text" id="dni" placeholder="DNI *" maxlength="15" required />
+        </div>
+        <div class="form-group">
+          <label for="">Telefono</label>
+          <input type="text" id="telefono" placeholder="Teléfono (Opcional)" />
+        </div>
+        <div class="form-group">
+          <label for="">Correo</label>
+          <input type="email" id="correo" placeholder="Correo (Opcional)" />
+        </div>
         <div class="btn-group">
           <button type="submit" id="btnGuardar">Registrar Socio</button>
           <button type="button" id="btnCancelar" class="btn-cancel">Cancelar</button>
