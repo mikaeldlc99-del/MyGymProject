@@ -50,6 +50,37 @@ img {
 
 }
 
+.barra-usuario {
+  max-width: 900px;
+  margin: 15px auto 0 auto;
+  padding: 0 20px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 14px;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+  color: #475569;
+  font-weight: 600;
+}
+
+.btn-logout {
+  background-color: #ef4444;
+  color: #ffffff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-logout:hover {
+  background-color: #dc2626;
+}
+
+
 /* Color personalizado para cada sección */
 .icono-socio { color: #3b82f6; }       /* Azul */
 .icono-suscripcion { color: #f59e0b; } /* Naranja */
@@ -57,3 +88,6 @@ img {
 .icono-plan { color: #ef4444; }        /* Rojo */
 .icono-pago { color: #8b5cf6; }        /* Morado */
 .icono-usuario { color: #06b6d4; }     /* Celeste */
+
+
+

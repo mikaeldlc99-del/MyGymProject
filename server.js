@@ -1,47 +1,49 @@
-const express = require('express');
-const cors = require('cors');
-require('dotenv').config();
-const { sql, poolPromise } = require('./db');
-const bcrypt = require('bcryptjs');
-const { pool } = require('mssql');
-
+const express = require("express");
+const cors = require("cors");
+require("dotenv").config();
+const { sql, poolPromise } = require("./db");
+const bcrypt = require("bcryptjs");
+const { pool } = require("mssql");
 
 const app = express();
 app.use(cors());
 app.use(express.json());
-app.use(express.static('public')); // Sirve tus archivos HTML, CSS y JS
+app.use(express.static("public")); // Sirve tus archivos HTML, CSS y JS
 
-app.get('/', (req, res) => {
-  res.redirect('/login'); // Redirige a la página de login
+app.get("/", (req, res) => {
+  res.redirect("/login"); // Redirige a la página de login
 });
-
 
 ///////////////////////////////////////////////////////////////////////////////////////
 // LOGIN / USUARIOS (Con clave encriptada)
 ///////////////////////////////////////////////////////////////////////////////////////
 // 1.Validar inicio de sesión con bcrypt
-app.post('/api/login', async (req, res) => {
+app.post("/api/login", async (req, res) => {
   const { usuario, clave } = req.body;
 
   try {
     const pool = await poolPromise;
-    const result = await pool.request()
-      .input('NombreUsuario', sql.VarChar(50), usuario)
-      .query(`
+    const result = await pool
+      .request()
+      .input("NombreUsuario", sql.VarChar(50), usuario).query(`
         SELECT IdUsuario, NombreUsuario, ClaveHash, Rol 
         FROM Usuarios 
-        WHERE NombreUsuario = @NombreUsuario
+        WHERE NombreUsuario = @NombreUsuario AND Estado = 1
       `);
 
     if (result.recordset.length === 0) {
-      return res.status(401).json({ ok: false, mensaje: 'Usuario o contraseña incorrectos.' });
+      return res
+        .status(401)
+        .json({ ok: false, mensaje: "Usuario o contraseña incorrectos." });
     }
 
     const userDB = result.recordset[0];
     const claveValida = await bcrypt.compare(clave, userDB.ClaveHash);
 
     if (!claveValida) {
-      return res.status(401).json({ ok: false, mensaje: 'Usuario o contraseña incorrectos.' });
+      return res
+        .status(401)
+        .json({ ok: false, mensaje: "Usuario o contraseña incorrectos." });
     }
 
     res.json({
@@ -49,132 +51,141 @@ app.post('/api/login', async (req, res) => {
       usuario: {
         IdUsuario: userDB.IdUsuario,
         NombreUsuario: userDB.NombreUsuario,
-        Rol: userDB.Rol
-      }
+        Rol: userDB.Rol,
+      },
     });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ ok: false, mensaje: 'Error en el servidor al iniciar sesión.' });
+    res
+      .status(500)
+      .json({ ok: false, mensaje: "Error en el servidor al iniciar sesión." });
   }
 });
 
-
 // 3. Editar datos de un usuario existente
-app.put('/api/usuarios/:id', async (req, res) => {
-    const { id } = req.params;
-    const { NombreUsuario, Rol, Clave } = req.body;
+app.put("/api/usuarios/:id", async (req, res) => {
+  const { id } = req.params;
+  const { NombreUsuario, Rol, Clave } = req.body;
 
-    if (!NombreUsuario || !Rol) {
-        return res.status(400).json({ error: 'Nombre de usuario y Rol son obligatorios.' });
-    }
+  if (!NombreUsuario || !Rol) {
+    return res
+      .status(400)
+      .json({ error: "Nombre de usuario y Rol son obligatorios." });
+  }
 
-    try {
-        const pool = await poolPromise;
+  try {
+    const pool = await poolPromise;
 
-        // CASO 1: El usuario SÍ escribió una contraseña nueva
-        if (Clave && Clave.trim() !=='') {
-            const claveHash = await bcrypt.hash(Clave, 10)
-            
-            await pool.request()
-                .input('IdUsuario', sql.Int, id)
-                .input('NombreUsuario', sql.VarChar(50), NombreUsuario)
-                .input('ClaveHash', sql.VarChar(255), claveHash)
-                .input('Rol', sql.VarChar(20), Rol)
-                .query(`
+    // CASO 1: El usuario SÍ escribió una contraseña nueva
+    if (Clave && Clave.trim() !== "") {
+      const claveHash = await bcrypt.hash(Clave, 10);
+
+      await pool
+        .request()
+        .input("IdUsuario", sql.Int, id)
+        .input("NombreUsuario", sql.VarChar(50), NombreUsuario)
+        .input("ClaveHash", sql.VarChar(255), claveHash)
+        .input("Rol", sql.VarChar(20), Rol).query(`
                     UPDATE Usuarios
                     SET NombreUsuario = @NombreUsuario,
                         ClaveHash = @ClaveHash,
                         Rol = @Rol
                     WHERE IdUsuario = @IdUsuario
                 `);
-        }
-        // CASO 2: El campo contraseña quedó vacío -> NO tocamos ClaveHash
-            else {
-            await pool.request()
-                .input('IdUsuario', sql.Int, id)
-                .input('NombreUsuario', sql.VarChar(50), NombreUsuario)
-                .input('Rol', sql.VarChar(20), Rol)
-                .query(`
+    }
+    // CASO 2: El campo contraseña quedó vacío -> NO tocamos ClaveHash
+    else {
+      await pool
+        .request()
+        .input("IdUsuario", sql.Int, id)
+        .input("NombreUsuario", sql.VarChar(50), NombreUsuario)
+        .input("Rol", sql.VarChar(20), Rol).query(`
                 UPDATE Usuarios
                 SET NombreUsuario = @NombreUsuario,
                     Rol = @Rol
                 WHERE IdUsuario = @IdUsuario
                 `);
-            }
-
-            res.json({ mensaje: 'Usuario actualizado correctamente' });
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({ error: 'Error al actualizar el usuario' });
     }
-});
 
+    res.json({ mensaje: "Usuario actualizado correctamente" });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Error al actualizar el usuario" });
+  }
+});
 
 ///////////////////////////////////////////////////////////////////////////////////////
 //SOCIOS
 ///////////////////////////////////////////////////////////////////////////////////////
 
 // 1. Listar todos los socios
-app.get('/api/socios', async (req, res) => {
-    try {
-        const pool = await poolPromise;
-        const result = await pool.request().query('SELECT * FROM Socios ORDER BY IdSocio DESC');
-        res.json(result.recordset);
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({ error: 'Error al obtener los socios' });
-    }
+app.get("/api/socios", async (req, res) => {
+  try {
+    const pool = await poolPromise;
+    const result = await pool
+      .request()
+      .query("SELECT * FROM Socios ORDER BY IdSocio DESC");
+    res.json(result.recordset);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Error al obtener los socios" });
+  }
 });
 
 // 2. Registrar un nuevo socio
-app.post('/api/socios', async (req, res) => {
-    const { Nombres, Apellidos, DNI, Telefono, Correo } = req.body;
+app.post("/api/socios", async (req, res) => {
+  const { Nombres, Apellidos, DNI, Telefono, Correo } = req.body;
 
-    if (!Nombres || !Apellidos || !DNI) {
-        return res.status(400).json({ error: 'Nombres, Apellidos y DNI son obligatorios.' });
-    }
+  if (!Nombres || !Apellidos || !DNI) {
+    return res
+      .status(400)
+      .json({ error: "Nombres, Apellidos y DNI son obligatorios." });
+  }
 
-    try {
-        const pool = await poolPromise;
-        const result = await pool.request()
-        await pool.request()
-            .input('Nombres', sql.VarChar(100), Nombres)
-            .input('Apellidos', sql.VarChar(100), Apellidos)
-            .input('DNI', sql.VarChar(15), DNI)
-            .input('Telefono', sql.VarChar(20), Telefono || null)
-            .input('Correo', sql.VarChar(100), Correo || null)
-            .query(`
+  try {
+    const pool = await poolPromise;
+    const result = await pool
+      .request()
+      .input("Nombres", sql.VarChar(100), Nombres)
+      .input("Apellidos", sql.VarChar(100), Apellidos)
+      .input("DNI", sql.VarChar(15), DNI)
+      .input("Telefono", sql.VarChar(20), Telefono || null)
+      .input("Correo", sql.VarChar(100), Correo || null).query(`
                 INSERT INTO Socios (Nombres, Apellidos, DNI, Telefono, Correo, FechaRegistro, Estado)
                 OUTPUT INSERTED.IdSocio
                 VALUES (@Nombres, @Apellidos, @DNI, @Telefono, @Correo, CAST(GETDATE() AS DATE), 0)
             `);
-        const nuevoId = result.recordset[0].IdSocio;       
-        res.status(201).json({ mensaje: 'Socio registrado correctamente', IdSocio: nuevoId });
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({ error: 'Error al registrar el socio' });
-    }
+    const nuevoId = result.recordset[0].IdSocio;
+    res
+      .status(201)
+      .json({ mensaje: "Socio registrado correctamente", IdSocio: nuevoId });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Error al registrar el socio" });
+  }
 });
 
 // 3. Editar datos de un socio existente
-app.put('/api/socios/:id', async (req, res) => {
-    const { id } = req.params;
-    const { Nombres, Apellidos, DNI, Telefono, Correo } = req.body;
+app.put("/api/socios/:id", async (req, res) => {
+  const { id } = req.params;
+  const { Nombres, Apellidos, DNI, Telefono, Correo } = req.body;
 
-    if (!Nombres || !Apellidos || !DNI) {
-        return res.status(400).json({ error: 'Nombres, Apellidos y DNI son obligatorios.' });
-    }
+  if (!Nombres || !Apellidos || !DNI) {
+    return res
+      .status(400)
+      .json({ error: "Nombres, Apellidos y DNI son obligatorios." });
+  }
 
-    try {
-        const pool = await poolPromise;
-        await pool.request()
-            .input('IdSocio', sql.Int, id)
-            .input('Nombres', sql.VarChar(100), Nombres)
-            .input('Apellidos', sql.VarChar(100), Apellidos)
-            .input('DNI', sql.VarChar(15), DNI)
-            .input('Telefono', sql.VarChar(20), Telefono || null)
-            .input('Correo', sql.VarChar(100), Correo || null)
-            .query(`
+  try {
+    const pool = await poolPromise;
+    await pool
+      .request()
+      .input("IdSocio", sql.Int, id)
+      .input("Nombres", sql.VarChar(100), Nombres)
+      .input("Apellidos", sql.VarChar(100), Apellidos)
+      .input("DNI", sql.VarChar(15), DNI)
+      .input("Telefono", sql.VarChar(20), Telefono || null)
+      .input("Correo", sql.VarChar(100), Correo || null).query(`
                 UPDATE Socios
                 SET Nombres = @Nombres,
                     Apellidos = @Apellidos,
@@ -184,49 +195,48 @@ app.put('/api/socios/:id', async (req, res) => {
                 WHERE IdSocio = @IdSocio
             `);
 
-        res.json({ mensaje: 'Socio actualizado correctamente' });
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({ error: 'Error al actualizar el socio' });
-    }
+    res.json({ mensaje: "Socio actualizado correctamente" });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Error al actualizar el socio" });
+  }
 });
 
 // 4. Cambiar estado del socio (Activo <-> Inactivo)
-app.patch('/api/socios/:id/estado', async (req, res) => {
-    const { id } = req.params;
+app.patch("/api/socios/:id/estado", async (req, res) => {
+  const { id } = req.params;
 
-    try {
-        const pool = await poolPromise;
-        // El operador ^ 1 invierte el BIT en SQL Server (1 pasa a 0, y 0 pasa a 1)
-        await pool.request()
-            .input('IdSocio', sql.Int, id)
-            .query('UPDATE Socios SET Estado = Estado ^ 1 WHERE IdSocio = @IdSocio');
+  try {
+    const pool = await poolPromise;
+    // El operador ^ 1 invierte el BIT en SQL Server (1 pasa a 0, y 0 pasa a 1)
+    await pool
+      .request()
+      .input("IdSocio", sql.Int, id)
+      .query("UPDATE Socios SET Estado = Estado ^ 1 WHERE IdSocio = @IdSocio");
 
-        res.json({ mensaje: 'Estado del socio actualizado' });
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({ error: 'Error al cambiar el estado del socio' });
-    }
+    res.json({ mensaje: "Estado del socio actualizado" });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Error al cambiar el estado del socio" });
+  }
 });
-
-
 
 ///////////////////////////////////////////////////////////////////////////////////////
 //SUSCRIPCIONES
 ///////////////////////////////////////////////////////////////////////////////////////
 // 1. Listar todos las suscripciones
-app.get('/api/suscripciones', async (req, res) => {
-    try {
-        const pool = await poolPromise;
+app.get("/api/suscripciones", async (req, res) => {
+  try {
+    const pool = await poolPromise;
 
-        // Vencer automáticamente las suscripciones cuya FechaFin ya pasó
-        await pool.request().query(`
+    // Vencer automáticamente las suscripciones cuya FechaFin ya pasó
+    await pool.request().query(`
             UPDATE Suscripciones 
             SET Estado = 'Vencida' 
             WHERE Estado = 'Vigente' AND FechaFin < CAST(GETDATE() AS DATE)
         `);
 
-        const result = await pool.request().query(`
+    const result = await pool.request().query(`
             SELECT 
                 s.IdSuscripcion,
                 so.Nombres + ' ' + so.Apellidos AS NombreSocio,
@@ -242,140 +252,148 @@ app.get('/api/suscripciones', async (req, res) => {
             LEFT JOIN Pagos pg ON s.IdSuscripcion = pg.IdSuscripcion
             ORDER BY s.IdSuscripcion DESC
             `);
-        res.json(result.recordset);
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({ error: 'Error al obtener las suscripciones' });
-    }
+    res.json(result.recordset);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Error al obtener las suscripciones" });
+  }
 });
 
 // Obtener planes activos para el <select>
-app.get('/api/planes', async (req, res) => {
-    try {
-        const pool = await poolPromise;
-        const result = await pool.request().query(`
+app.get("/api/planes", async (req, res) => {
+  try {
+    const pool = await poolPromise;
+    const result = await pool.request().query(`
             SELECT IdPlan, NombrePlan, DuracionDias, Precio 
             FROM Planes 
-            WHERE Activo = 1
+            WHERE Estado = 1
         `);
-        res.json(result.recordset);
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({ error: 'Error al obtener los planes' });
-    }
+    res.json(result.recordset);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Error al obtener los planes" });
+  }
 });
 
 // Registrar nueva suscripción y su pago en una transacción
-app.post('/api/suscripciones', async (req, res) => {
-    const { IdSocio, IdPlan, FechaInicio, FechaFin, Monto, MetodoPago } = req.body;
-    const pool = await poolPromise;
-    const transaction = new sql.Transaction(pool);
+app.post("/api/suscripciones", async (req, res) => {
+  const { IdSocio, IdPlan, FechaInicio, FechaFin, Monto, MetodoPago } =
+    req.body;
+  const pool = await poolPromise;
+  const transaction = new sql.Transaction(pool);
 
-    try {
-        await transaction.begin();
+  try {
+    await transaction.begin();
 
-        // 1. Marcar como 'Vencida' cualquier suscripción vigente anterior de ese mismo socio
-        await transaction.request()
-            .input('IdSocio', sql.Int, IdSocio)
-            .query(`
+    // 1. Marcar como 'Vencida' cualquier suscripción vigente anterior de ese mismo socio
+    await transaction.request().input("IdSocio", sql.Int, IdSocio).query(`
                 UPDATE Suscripciones 
                 SET Estado = 'Vencida' 
                 WHERE IdSocio = @IdSocio AND Estado = 'Vigente'
             `);
 
-        // 2. Insertar la nueva suscripción como 'Vigente'
-        const resSus = await transaction.request()
-            .input('IdSocio', sql.Int, IdSocio)
-            .input('IdPlan', sql.Int, IdPlan)
-            .input('IdUsuario', sql.Int, 1)
-            .input('FechaInicio', sql.Date, FechaInicio)
-            .input('FechaFin', sql.Date, FechaFin)
-            .query(`
+    // 2. Insertar la nueva suscripción como 'Vigente'
+    const resSus = await transaction
+      .request()
+      .input("IdSocio", sql.Int, IdSocio)
+      .input("IdPlan", sql.Int, IdPlan)
+      .input("IdUsuario", sql.Int, 1)
+      .input("FechaInicio", sql.Date, FechaInicio)
+      .input("FechaFin", sql.Date, FechaFin).query(`
                 INSERT INTO Suscripciones (IdSocio, IdPlan, IdUsuario, FechaInicio, FechaFin, Estado)
                 OUTPUT INSERTED.IdSuscripcion
                 VALUES (@IdSocio, @IdPlan, @IdUsuario, @FechaInicio, @FechaFin, 'Vigente')
             `);
 
-        const nuevoIdSuscripcion = resSus.recordset[0].IdSuscripcion;
+    const nuevoIdSuscripcion = resSus.recordset[0].IdSuscripcion;
 
-        // 3. Insertar el pago asociado en Pagos
-        await transaction.request()
-            .input('IdSuscripcion', sql.Int, nuevoIdSuscripcion)
-            .input('Monto', sql.Decimal(10, 2), Monto)
-            .input('MetodoPago', sql.VarChar(30), MetodoPago)
-            .query(`
+    // 3. Insertar el pago asociado en Pagos
+    await transaction
+      .request()
+      .input("IdSuscripcion", sql.Int, nuevoIdSuscripcion)
+      .input("Monto", sql.Decimal(10, 2), Monto)
+      .input("MetodoPago", sql.VarChar(30), MetodoPago).query(`
                 INSERT INTO Pagos (IdSuscripcion, Monto, FechaPago, MetodoPago)
                 VALUES (@IdSuscripcion, @Monto, GETDATE(), @MetodoPago)
             `);
 
-        // 4. Activar al socio automáticamente (Estado = 1)
-        await transaction.request()
-            .input('IdSocio', sql.Int, IdSocio)
-            .query(`
+    // 4. Activar al socio automáticamente (Estado = 1)
+    await transaction.request().input("IdSocio", sql.Int, IdSocio).query(`
                 UPDATE Socios SET Estado = 1 WHERE IdSocio = @IdSocio
             `);
 
-        await transaction.commit();
-        res.status(201).json({ mensaje: 'Suscripción y pago registrados correctamente' });
-    } catch (error) {
-        await transaction.rollback();
-        console.error(error);
-        res.status(500).json({ error: 'Error al registrar la suscripción' });
-    }
+    await transaction.commit();
+    res
+      .status(201)
+      .json({ mensaje: "Suscripción y pago registrados correctamente" });
+  } catch (error) {
+    await transaction.rollback();
+    console.error(error);
+    res.status(500).json({ error: "Error al registrar la suscripción" });
+  }
 });
 
-
 // 1. Verificar si el socio tiene una suscripción 'Vigente' en SQL Server
-app.get('/api/socios/:id/suscripcion-activa', async (req, res) => {
-    const { id } = req.params;
-    try {
-        const pool = await poolPromise;
-        const result = await pool.request()
-            .input('IdSocio', sql.Int, id)
-            .query("SELECT TOP 1 IdSuscripcion FROM Suscripciones WHERE IdSocio = @IdSocio AND Estado = 'Vigente'");
+app.get("/api/socios/:id/suscripcion-activa", async (req, res) => {
+  const { id } = req.params;
+  try {
+    const pool = await poolPromise;
+    const result = await pool
+      .request()
+      .input("IdSocio", sql.Int, id)
+      .query(
+        "SELECT TOP 1 IdSuscripcion FROM Suscripciones WHERE IdSocio = @IdSocio AND Estado = 'Vigente'",
+      );
 
-        res.json({ tieneActiva: result.recordset.length > 0 });
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({ error: 'Error al verificar suscripción' });
-    }
+    res.json({ tieneActiva: result.recordset.length > 0 });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Error al verificar suscripción" });
+  }
 });
 
 // 2. Desactivar al socio (Estado = 0) y cancelar su suscripción vigente si existe (con transacción)
-app.put('/api/socios/:id/desactivar', async (req, res) => {
-    const { id } = req.params;
-    const pool = await poolPromise;
-    const transaction = new sql.Transaction(pool);
+app.put("/api/socios/:id/desactivar", async (req, res) => {
+  const { id } = req.params;
+  const pool = await poolPromise;
+  const transaction = new sql.Transaction(pool);
 
-    try {
-        await transaction.begin();
+  try {
+    await transaction.begin();
 
-        // Pasar al socio a Inactivo (0)
-        await transaction.request()
-            .input('IdSocio', sql.Int, id)
-            .query('UPDATE Socios SET Estado = 0 WHERE IdSocio = @IdSocio');
+    // Pasar al socio a Inactivo (0)
+    await transaction
+      .request()
+      .input("IdSocio", sql.Int, id)
+      .query("UPDATE Socios SET Estado = 0 WHERE IdSocio = @IdSocio");
 
-        // Cancelar cualquier suscripción 'Vigente' que tenga ese socio
-        await transaction.request()
-            .input('IdSocio', sql.Int, id)
-            .query("UPDATE Suscripciones SET Estado = 'Cancelada' WHERE IdSocio = @IdSocio AND Estado = 'Vigente'");
+    // Cancelar cualquier suscripción 'Vigente' que tenga ese socio
+    await transaction
+      .request()
+      .input("IdSocio", sql.Int, id)
+      .query(
+        "UPDATE Suscripciones SET Estado = 'Cancelada' WHERE IdSocio = @IdSocio AND Estado = 'Vigente'",
+      );
 
-        await transaction.commit();
-        res.json({ mensaje: 'Socio desactivado y suscripción activa cancelada correctamente' });
-    } catch (error) {
-        await transaction.rollback();
-        console.error(error);
-        res.status(500).json({ error: 'Error al desactivar socio y cancelar suscripción' });
-    }
+    await transaction.commit();
+    res.json({
+      mensaje: "Socio desactivado y suscripción activa cancelada correctamente",
+    });
+  } catch (error) {
+    await transaction.rollback();
+    console.error(error);
+    res
+      .status(500)
+      .json({ error: "Error al desactivar socio y cancelar suscripción" });
+  }
 });
-
 
 ///////////////////////////////////////////////////////////////////////////////////////
 // ASISTENCIAS
 ///////////////////////////////////////////////////////////////////////////////////////
 
 // 1. Registrar asistencia por DNI
-app.post('/api/asistencias', async (req, res) => {
+app.post("/api/asistencias", async (req, res) => {
   const { dni, clase } = req.body;
   try {
     const pool = await poolPromise;
@@ -388,8 +406,7 @@ app.post('/api/asistencias', async (req, res) => {
     `);
 
     // Buscar al socio por DNI y verificar si tiene suscripción 'Vigente'
-    const socioResult = await pool.request()
-      .input('dni', sql.VarChar(15), dni)
+    const socioResult = await pool.request().input("dni", sql.VarChar(15), dni)
       .query(`
         SELECT s.IdSocio, s.Nombres, s.Apellidos, p.NombrePlan
         FROM Socios s
@@ -399,37 +416,50 @@ app.post('/api/asistencias', async (req, res) => {
       `);
 
     if (socioResult.recordset.length === 0) {
-      return res.status(404).json({ ok: false, mensaje: 'No se encontró ningún socio con ese DNI.' });
+      return res
+        .status(404)
+        .json({
+          ok: false,
+          mensaje: "No se encontró ningún socio con ese DNI.",
+        });
     }
 
     const socio = socioResult.recordset[0];
 
     if (!socio.NombrePlan) {
-      return res.status(400).json({ 
-        ok: false, 
-        mensaje: `El socio ${socio.Nombres} ${socio.Apellidos} no tiene una suscripción vigente.` 
+      return res.status(400).json({
+        ok: false,
+        mensaje: `El socio ${socio.Nombres} ${socio.Apellidos} no tiene una suscripción vigente.`,
       });
     }
 
     // Insertar en Asistencias
-    await pool.request()
-      .input('IdSocio', sql.Int, socio.IdSocio)
-      .input('Clase', sql.VarChar(100), clase || 'Acceso General')
-      .query('INSERT INTO Asistencias (IdSocio, Clase, FechaHoraEntrada) VALUES (@IdSocio, @Clase, GETDATE())');
+    await pool
+      .request()
+      .input("IdSocio", sql.Int, socio.IdSocio)
+      .input("Clase", sql.VarChar(100), clase || "Acceso General")
+      .query(
+        "INSERT INTO Asistencias (IdSocio, Clase, FechaHoraEntrada) VALUES (@IdSocio, @Clase, GETDATE())",
+      );
 
     res.json({
       ok: true,
       socio: `${socio.Nombres} ${socio.Apellidos}`,
-      plan: socio.NombrePlan
+      plan: socio.NombrePlan,
     });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ ok: false, mensaje: 'Error en el servidor al registrar asistencia.' });
+    res
+      .status(500)
+      .json({
+        ok: false,
+        mensaje: "Error en el servidor al registrar asistencia.",
+      });
   }
 });
 
 // 2. Obtener asistencias de hoy
-app.get('/api/asistencias/hoy', async (req, res) => {
+app.get("/api/asistencias/hoy", async (req, res) => {
   try {
     const pool = await poolPromise;
     const result = await pool.request().query(`
@@ -450,99 +480,102 @@ app.get('/api/asistencias/hoy', async (req, res) => {
   }
 });
 
-
 ///////////////////////////////////////////////////////////////////////////////////////
 // USUARIOS
 ///////////////////////////////////////////////////////////////////////////////////////
 // 1. Listar todos los usuarios
-app.get('/api/usuarios', async (req, res) => {
+app.get("/api/usuarios", async (req, res) => {
   try {
     const pool = await poolPromise;
     const result = await pool.request().query(`
-      SELECT IdUsuario, NombreUsuario, Rol 
+      SELECT IdUsuario, NombreUsuario, Rol, Estado
       FROM Usuarios 
       ORDER BY IdUsuario DESC
     `);
     res.json(result.recordset);
   } catch (error) {
     console.error(error);
-    res.status(500).json({ error: 'Error al obtener los usuarios' });
+    res.status(500).json({ error: "Error al obtener los usuarios" });
   }
 });
 
 // 2. Registrar un nuevo usuario (encriptando contraseña con bcrypt)
-app.post('/api/usuarios', async (req, res) => {
+app.post("/api/usuarios", async (req, res) => {
   const { NombreUsuario, Clave, Rol } = req.body;
 
   if (!NombreUsuario || !Clave || !Rol) {
-    return res.status(400).json({ error: 'Todos los campos son obligatorios.' });
+    return res
+      .status(400)
+      .json({ error: "Todos los campos son obligatorios." });
   }
 
   try {
     const pool = await poolPromise;
     const claveHash = await bcrypt.hash(Clave, 10);
 
-    await pool.request()
-      .input('NombreUsuario', sql.VarChar(50), NombreUsuario)
-      .input('ClaveHash', sql.VarChar(255), claveHash)
-      .input('Rol', sql.VarChar(20), Rol)
-      .query(`
+    await pool
+      .request()
+      .input("NombreUsuario", sql.VarChar(50), NombreUsuario)
+      .input("ClaveHash", sql.VarChar(255), claveHash)
+      .input("Rol", sql.VarChar(20), Rol).query(`
         INSERT INTO Usuarios (NombreUsuario, ClaveHash, Rol)
         VALUES (@NombreUsuario, @ClaveHash, @Rol)
       `);
 
-    res.status(201).json({ mensaje: 'Usuario registrado correctamente' });
+    res.status(201).json({ mensaje: "Usuario registrado correctamente" });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ error: 'Error al registrar el usuario' });
+    res.status(500).json({ error: "Error al registrar el usuario" });
   }
 });
 
 // 3. Actualizar usuario existente
-app.put('/api/usuarios/:id', async (req, res) => {
+app.put("/api/usuarios/:id", async (req, res) => {
   const { id } = req.params;
   const { NombreUsuario, Rol, Clave } = req.body;
 
   if (!NombreUsuario || !Rol) {
-    return res.status(400).json({ error: 'Nombre de usuario y Rol son obligatorios.' });
+    return res
+      .status(400)
+      .json({ error: "Nombre de usuario y Rol son obligatorios." });
   }
 
   try {
     const pool = await poolPromise;
 
-    if (Clave && Clave.trim() !== '') {
+    if (Clave && Clave.trim() !== "") {
       const claveHash = await bcrypt.hash(Clave, 10);
-      await pool.request()
-        .input('IdUsuario', sql.Int, id)
-        .input('NombreUsuario', sql.VarChar(50), NombreUsuario)
-        .input('ClaveHash', sql.VarChar(255), claveHash)
-        .input('Rol', sql.VarChar(20), Rol)
-        .query(`
+      await pool
+        .request()
+        .input("IdUsuario", sql.Int, id)
+        .input("NombreUsuario", sql.VarChar(50), NombreUsuario)
+        .input("ClaveHash", sql.VarChar(255), claveHash)
+        .input("Rol", sql.VarChar(20), Rol).query(`
           UPDATE Usuarios
           SET NombreUsuario = @NombreUsuario, ClaveHash = @ClaveHash, Rol = @Rol
           WHERE IdUsuario = @IdUsuario
         `);
     } else {
-      await pool.request()
-        .input('IdUsuario', sql.Int, id)
-        .input('NombreUsuario', sql.VarChar(50), NombreUsuario)
-        .input('Rol', sql.VarChar(20), Rol)
-        .query(`
+      await pool
+        .request()
+        .input("IdUsuario", sql.Int, id)
+        .input("NombreUsuario", sql.VarChar(50), NombreUsuario)
+        .input("Rol", sql.VarChar(20), Rol).query(`
           UPDATE Usuarios
           SET NombreUsuario = @NombreUsuario, Rol = @Rol
           WHERE IdUsuario = @IdUsuario
         `);
     }
 
-    res.json({ mensaje: 'Usuario actualizado correctamente' });
+    res.json({ mensaje: "Usuario actualizado correctamente" });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ error: 'Error al actualizar el usuario' });
+    res.status(500).json({ error: "Error al actualizar el usuario" });
   }
 });
 
 // 4. Eliminar usuario
-app.delete('/api/usuarios/:id', async (req, res) => {
+/* app.delete('/api/usuarios/:id', async (req, res) => {
   const { id } = req.params;
   try {
     const pool = await poolPromise;
@@ -555,20 +588,155 @@ app.delete('/api/usuarios/:id', async (req, res) => {
     console.error(error);
     res.status(500).json({ error: 'Error al eliminar el usuario' });
   }
+}); */
+
+// 4.Activar/Desactivar Usuario
+app.patch("/api/usuarios/:id/estado", async (req, res) => {
+  const { id } = req.params;
+  try {
+    const pool = await poolPromise;
+    await pool
+      .request()
+      .input("IdUsuario", sql.Int, id)
+      .query(
+        "UPDATE Usuarios SET Estado = Estado ^ 1 WHERE IdUsuario = @IdUsuario",
+      );
+    res.json({ mensaje: "Estado del usuario actualizado" });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Error al cambiar el estado del usuario" });
+  }
 });
 
+///////////////////////////////////////////////////////////////////////////////////////
+// PLANES (CRUD completo)
+///////////////////////////////////////////////////////////////////////////////////////
 
+// Listar TODOS los planes (para la tabla de gestión de Planes)
+app.get("/api/planes/todos", async (req, res) => {
+  try {
+    const pool = await poolPromise;
+    const result = await pool
+      .request()
+      .query("SELECT * FROM Planes ORDER BY IdPlan DESC");
+    res.json(result.recordset);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Error al obtener los planes" });
+  }
+});
 
+// Registrar un nuevo plan
+app.post("/api/planes", async (req, res) => {
+  const { NombrePlan, Descripcion, DuracionDias, Precio } = req.body;
 
+  if (!NombrePlan || !DuracionDias || Precio == null) {
+    return res
+      .status(400)
+      .json({ error: "Nombre, Duración y Precio son obligatorios." });
+  }
 
+  try {
+    const pool = await poolPromise;
+    await pool
+      .request()
+      .input("NombrePlan", sql.VarChar(50), NombrePlan)
+      .input("Descripcion", sql.VarChar(200), Descripcion || null)
+      .input("DuracionDias", sql.Int, DuracionDias)
+      .input("Precio", sql.Decimal(10, 2), Precio).query(`
+                INSERT INTO Planes (NombrePlan, Descripcion, DuracionDias, Precio, Estado)
+                VALUES (@NombrePlan, @Descripcion, @DuracionDias, @Precio, 1)
+            `);
 
+    res.status(201).json({ mensaje: "Plan registrado correctamente" });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Error al registrar el plan" });
+  }
+});
 
+// Editar un plan existente
+app.put("/api/planes/:id", async (req, res) => {
+  const { id } = req.params;
+  const { NombrePlan, Descripcion, DuracionDias, Precio } = req.body;
 
+  if (!NombrePlan || !DuracionDias || Precio == null) {
+    return res
+      .status(400)
+      .json({ error: "Nombre, Duración y Precio son obligatorios." });
+  }
 
+  try {
+    const pool = await poolPromise;
+    await pool
+      .request()
+      .input("IdPlan", sql.Int, id)
+      .input("NombrePlan", sql.VarChar(50), NombrePlan)
+      .input("Descripcion", sql.VarChar(200), Descripcion || null)
+      .input("DuracionDias", sql.Int, DuracionDias)
+      .input("Precio", sql.Decimal(10, 2), Precio).query(`
+                UPDATE Planes
+                SET NombrePlan = @NombrePlan,
+                    Descripcion = @Descripcion,
+                    DuracionDias = @DuracionDias,
+                    Precio = @Precio
+                WHERE IdPlan = @IdPlan
+            `);
 
+    res.json({ mensaje: "Plan actualizado correctamente" });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Error al actualizar el plan" });
+  }
+});
 
+// Activar / Desactivar plan (invierte Estado 1 <-> 0)
+app.patch("/api/planes/:id/estado", async (req, res) => {
+  const { id } = req.params;
+  try {
+    const pool = await poolPromise;
+    await pool
+      .request()
+      .input("IdPlan", sql.Int, id)
+      .query("UPDATE Planes SET Estado = Estado ^ 1 WHERE IdPlan = @IdPlan");
+
+    res.json({ mensaje: "Estado del plan actualizado" });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Error al cambiar estado del plan" });
+  }
+});
+
+///////////////////////////////////////////////////////////////////////////////////////
+// PAGOS (Historial y Resumen)
+///////////////////////////////////////////////////////////////////////////////////////
+app.get("/api/pagos", async (req, res) => {
+  try {
+    const pool = await poolPromise;
+    const result = await pool.request().query(`
+      SELECT 
+        pg.IdPago,
+        so.Nombres + ' ' + so.Apellidos AS Socio,
+        so.DNI,
+        p.NombrePlan AS PlanAdquirido,
+        pg.Monto,
+        pg.MetodoPago,
+        pg.FechaPago
+      FROM Pagos pg
+      INNER JOIN Suscripciones s ON pg.IdSuscripcion = s.IdSuscripcion
+      INNER JOIN Socios so ON s.IdSocio = so.IdSocio
+      INNER JOIN Planes p ON s.IdPlan = p.IdPlan
+      ORDER BY pg.IdPago DESC
+    `);
+
+    res.json(result.recordset);
+  } catch (error) {
+    console.error("Error al obtener pagos:", error);
+    res.status(500).json({ error: "Error al obtener el historial de pagos" });
+  }
+});
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
-    console.log(`Servidor de MyGymProject corriendo en http://localhost:${PORT}`);
+  console.log(`Servidor de MyGymProject corriendo en http://localhost:${PORT}`);
 });

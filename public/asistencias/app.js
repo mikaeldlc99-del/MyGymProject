@@ -10,6 +10,16 @@ if (!usuarioActivo) {
   window.location.href = '/login';
 }
 
+const rol = (usuarioActivo.Rol || '').toLowerCase();
+const esAdmin = rol === 'admin' || rol === 'administrador';
+
+if (!esAdmin) {
+  document.querySelectorAll('.solo-admin').forEach(enlace => {
+    enlace.style.display = 'none';
+  });
+}
+
+
 // Función para cerrar sesión (puedes llamarla desde un botón onclick="cerrarSesion()")
 function cerrarSesion() {
   localStorage.removeItem('usuarioGym');

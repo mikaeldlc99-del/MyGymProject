@@ -1,0 +1,138 @@
+/* ====== TARJETAS DE RESUMEN (KPIs) ====== */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-bottom: 5px;
+}
+
+.kpi-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 20px;
+}
+
+.kpi-titulo {
+  font-size: 13px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.kpi-info h2 {
+  margin: 8px 0 4px 0;
+  font-size: 28px;
+  color: #0f172a;
+}
+
+.kpi-sub {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.kpi-icono {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.icono-verde {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.icono-azul {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+}
+
+.icono-morado {
+  background-color: #f3e8ff;
+  color: #7e22ce;
+}
+
+/* ====== ENCABEZADO Y FILTROS ====== */
+.card-header h3 {
+  margin: 0 0 4px 0;
+}
+
+.subtitulo {
+  margin: 0 0 16px 0;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.filtros-grid {
+  display: grid;
+  grid-template-columns: 1.8fr 1.4fr 1fr 1fr auto;
+  align-items: end;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.fecha-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fecha-grupo label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+}
+
+.btn-limpiar {
+  background-color: #64748b;
+}
+
+.btn-limpiar:hover {
+  background-color: #475569;
+}
+
+/* ====== ETIQUETAS MÉTODO DE PAGO ====== */
+.badge-metodo {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-block;
+}
+
+.metodo-efectivo {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.metodo-yape {
+  background-color: #f3e8ff;
+  color: #7e22ce;
+}
+
+.metodo-tarjeta {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+}
+
+.metodo-otro {
+  background-color: #f1f5f9;
+  color: #334155;
+}
+
+/* ====== RESPONSIVE ====== */
+@media (max-width: 768px) {
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .filtros-grid {
+    grid-template-columns: 1fr;
+  }
+}
+

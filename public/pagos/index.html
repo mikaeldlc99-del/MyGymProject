@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="../general-styles.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="icon" href="data:," />
+    <title>MyGymProject - Control de Pagos</title>
+  </head>
+  <body>
+    <div class="container">
+      <header class="top-nav">
+        <h1>MyGymProject — Control de Pagos</h1>
+        <nav class="nav-links">
+          <a href="/menu">Panel principal</a>
+          <a href="/socios">Socios</a>
+          <a href="/suscripciones">Suscripciones</a>
+          <a href="/asistencias">Asistencia</a>
+          <a href="/planes">Planes</a>
+          <a href="/pagos" class="active">Pagos</a>
+          <a href="/usuarios">Usuarios</a>
+          <a href="#" onclick="cerrarSesion()">Salir</a>
+        </nav>
+      </header>
+
+      <!-- Tarjetas de Resumen (KPIs) -->
+      <section class="kpi-grid">
+        <div class="card kpi-card">
+          <div class="kpi-info">
+            <span class="kpi-titulo">Ingresos de Hoy</span>
+            <h2 id="ingresosHoy">S/ 0.00</h2>
+            <small class="kpi-sub">Total recaudado hoy</small>
+          </div>
+          <div class="kpi-icono icono-verde">S/</div>
+        </div>
+
+        <div class="card kpi-card">
+          <div class="kpi-info">
+            <span class="kpi-titulo">Ingresos del Mes</span>
+            <h2 id="ingresosMes">S/ 0.00</h2>
+            <small class="kpi-sub">Acumulado mensual</small>
+          </div>
+          <div class="kpi-icono icono-azul">📈</div>
+        </div>
+
+        <div class="card kpi-card">
+          <div class="kpi-info">
+            <span class="kpi-titulo">Pagos Registrados</span>
+            <h2 id="totalPagos">0</h2>
+            <small class="kpi-sub">Transacciones totales</small>
+          </div>
+          <div class="kpi-icono icono-morado">🧾</div>
+        </div>
+      </section>
+
+      <!-- Tabla y Filtros -->
+      <div class="card">
+        <div class="card-header">
+          <h3>Historial de Pagos</h3>
+          <p class="subtitulo">Registro y consulta de transacciones</p>
+        </div>
+
+        <div class="filtros-grid">
+          <input
+            type="text"
+            id="buscarSocio"
+            placeholder="Buscar por socio o DNI..."
+          />
+
+          <select id="filtroMetodo">
+            <option value="">Todos los métodos de pago</option>
+            <option value="Efectivo">Efectivo</option>
+            <option value="Yape">Yape / Plin</option>
+            <option value="Tarjeta">Tarjeta</option>
+            <option value="Transferencia">Transferencia</option>
+          </select>
+
+          <div class="fecha-grupo">
+            <label for="fechaDesde">Desde</label>
+            <input type="date" id="fechaDesde" />
+          </div>
+
+          <div class="fecha-grupo">
+            <label for="fechaHasta">Hasta</label>
+            <input type="date" id="fechaHasta" />
+          </div>
+
+          <button type="button" id="btnLimpiarFiltros" class="btn-limpiar">
+            Limpiar
+          </button>
+        </div>
+
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th class="col-center">ID</th>
+                <th>Socio</th>
+                <th>Plan Adquirido</th>
+                <th class="col-center">Monto</th>
+                <th class="col-center">Método de Pago</th>
+                <th class="col-center">Fecha y Hora</th>
+              </tr>
+            </thead>
+            <tbody id="tablaPagos"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

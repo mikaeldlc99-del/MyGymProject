@@ -8,6 +8,13 @@
   </head>
   <body>
     <div class="main-container">
+      <div class="barra-usuario">
+        <span id="infoUsuario"></span>
+        <button type="button" onclick="cerrarSesion()" class="btn-logout">
+          Cerrar Sesión
+        </button>
+      </div>
+
       <h1>Mike's Gym General Panel</h1>
       <div class="card-container">
         <div class="panel-grid">
@@ -37,24 +44,30 @@
 
           <!-- Tarjeta Planes -->
           <div class="card">
-            <a href="/planes" class="tarjeta-modulo">
+            <a href="/planes" class="tarjeta-modulo tarjeta-modulo solo-admin">
               <img src="img/planes1.png" alt="" />
               <span>PLANES</span>
             </a>
           </div>
 
           <!-- Tarjeta Pagos -->
-          <a href="/pagos" class="tarjeta-modulo">
-            <img src="img/pagos1.jpg" alt="">
+          <a href="/pagos" class="tarjeta-modulo tarjeta-modulo solo-admin">
+            <img src="img/pagos1.jpg" alt="" />
             <span>PAGOS</span>
           </a>
 
           <!-- Tarjeta Usuarios -->
-          <a href="/usuarios" class="tarjeta-modulo">
-            <img src="img/usuarios1.jpg" alt="">
+          <a href="/usuarios" class="tarjeta-modulo tarjeta-modulo solo-admin">
+            <img src="img/usuarios1.jpg" alt="" />
             <span>USUARIOS</span>
           </a>
         </div>
+
+        <!-- Tarjeta Entrenadores -->
+        <a href="/entrenadores" class="tarjeta-modulo rol-entrenamiento">
+          <img src="img/entrenador.png" alt="">
+          <span>ENTRENAMIENTO</span>
+        </a>
 
         <!-- <div class="card">
           <h2>Socios</h2>
