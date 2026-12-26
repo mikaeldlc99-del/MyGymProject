@@ -127,7 +127,7 @@ BEGIN
         Apellidos VARCHAR(100) NOT NULL,
         Especialidad VARCHAR(100) NOT NULL,
         Telefono VARCHAR(20) NULL,
-        Activo BIT NOT NULL
+        Estado BIT NOT NULL
     );
 END
 GO
@@ -242,6 +242,19 @@ BEGIN
         Cantidad INT NOT NULL,
         ImagenUrl VARCHAR(255) NULL,
         Estado VARCHAR(30) NOT NULL
+    );
+END
+GO
+
+
+
+/*Creacion de tabla Especialidades*/
+IF OBJECT_ID('dbo.Especialidades', 'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.Especialidades (
+        IdEspecialidad INT IDENTITY(1,1) PRIMARY KEY NOT NULL,
+        NombreEspecialidad VARCHAR(100) NOT NULL UNIQUE,
+        Estado BIT NOT NULL DEFAULT 1
     );
 END
 GO

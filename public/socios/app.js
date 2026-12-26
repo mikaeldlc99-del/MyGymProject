@@ -55,7 +55,7 @@ async function cargarSocios() {
                     <td class="col-center">${estadoHtml}</td>
                     <td class="col-center">
                         <button class="btn-sm btn-edit" onclick="prepararEdicion(${socio.IdSocio})">Editar</button>
-                        <button class="btn-sm btn-toggle" onclick="cambiarEstado(${socio.IdSocio})">
+                        <button class="btn-sm ${socio.Estado ? "btn-toggle" : "btn-activar" }" onclick="cambiarEstado(${socio.IdSocio})">
                             ${socio.Estado ? 'Desactivar' : 'Activar'}
                         </button>
                     </td>

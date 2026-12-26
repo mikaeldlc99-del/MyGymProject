@@ -13,19 +13,22 @@
 <body>
     <div class="container">
         <header class="top-nav">
-        <h1>MyGymProject — Gestión de Suscripciones</h1>
-        <nav class="nav-links">
-          <a href="/menu">Panel principal</a>
-          <a href="/socios">Socios</a>
-          <a href="/suscripciones" class="active">Suscripciones</a>
-          <a href="/asistencias">Asistencia</a>
-          <a href="/planes" class="solo-admin">Planes</a>
-        <a href="/pagos" class="solo-admin">Pagos</a>
-        <a href="/usuarios" class="solo-admin">Usuarios</a>
-          <a href="#" onclick="cerrarSesion()">Salir</a>
-        </nav>
-      </header>
-        
+            <h1>MyGymProject — Gestión de Suscripciones</h1>
+            <nav class="nav-links">
+                <a href="/menu">Panel principal</a>
+                <a href="/socios">Socios</a>
+                <a href="/suscripciones" class="active">Suscripciones</a>
+                <a href="/asistencias">Asistencia</a>
+                <a href="/planes" class="solo-admin">Planes</a>
+                <a href="/pagos" class="solo-admin">Pagos</a>
+                <a href="/usuarios" class="solo-admin">Usuarios</a>
+                <a href="/entrenadores">Entrenadores</a>
+                <a href="/evaluaciones" >Evaluaciones</a>
+          <a href="/rutinas">Rutinas</a>
+                <a href="#" onclick="cerrarSesion()">Salir</a>
+            </nav>
+        </header>
+
         <div class="card">
             <h3 id="tituloForm">Registrar Nueva Suscripción</h3>
 
@@ -70,21 +73,21 @@
                         <tr>
                             <th class="col-center">ID</th>
                             <th>Socio</th>
-                        <th class="col-center">Plan</th>
-                        <th class="col-center">Fecha Inicio</th>
-                        <th class="col-center">Fecha Fin</th>
-                        <th class="col-center">Monto</th>
-                        <th class="col-center">Método de Pago</th>
-                        <th class="col-center">Estado</th>
-                    </tr>
-                </thead>
-                <tbody id="tablaSuscripciones">
-                    <!-- Filas de datos -->
-                </tbody>
-            </table>
+                            <th class="col-center">Plan</th>
+                            <th class="col-center">Fecha Inicio</th>
+                            <th class="col-center">Fecha Fin</th>
+                            <th class="col-center">Monto</th>
+                            <th class="col-center">Método de Pago</th>
+                            <th class="col-center">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaSuscripciones">
+                        <!-- Filas de datos -->
+                    </tbody>
+                </table>
+            </div>
         </div>
-    </div>
-    <script src="app.js"></script>
+        <script src="app.js"></script>
 </body>
 
 </html>

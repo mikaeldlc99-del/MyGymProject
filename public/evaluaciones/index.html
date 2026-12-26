@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="../general-styles.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="icon" href="data:," />
+    <title>MyGymProject - Evaluaciones Físicas</title>
+  </head>
+  <body>
+    <div class="container">
+      <header class="top-nav">
+        <h1>MyGymProject — Evaluaciones Físicas</h1>
+        <nav class="nav-links">
+          <a href="/menu">Panel principal</a>
+          <a href="/socios">Socios</a>
+          <a href="/suscripciones" class="solo-admin">Suscripciones</a>
+          <a href="/asistencias">Asistencia</a>
+          <a href="/planes" class="solo-admin">Planes</a>
+          <a href="/pagos" class="solo-admin">Pagos</a>
+          <a href="/usuarios" class="solo-admin">Usuarios</a>
+          <a href="/entrenadores">Entrenadores</a>
+          <a href="/evaluaciones" class="active">Evaluaciones</a>
+          <a href="/rutinas">Rutinas</a>
+          <a href="#" onclick="cerrarSesion()">Salir</a>
+        </nav>
+      </header>
+
+      <!-- Tarjeta Formulario -->
+      <div class="card">
+        <h3 id="tituloForm">Registrar / Editar Evaluación Física</h3>
+        <form id="formEvaluacion">
+          <input type="hidden" id="idEvaluacionEditando" />
+
+          <!-- Fila 1: Selectores de Socio y Entrenador -->
+          <div class="fila-selects">
+            <div class="form-group">
+              <label for="idSocio"
+                >Socio <span style="color: red">*</span></label
+              >
+              <select id="idSocio" required>
+                <option value="">Seleccione un socio...</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="selectEntrenador"
+                >Entrenador Evaluador <span style="color: red">*</span></label
+              >
+              <select id="selectEntrenador" required>
+                <option value="">Seleccione un entrenador...</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Fila 2: Medidas Físicas -->
+          <div class="fila-medidas">
+            <div class="form-group">
+              <label for="pesoKg"
+                >Peso (Kg) <span style="color: red">*</span></label
+              >
+              <input
+                type="number"
+                id="pesoKg"
+                step="0.01"
+                min="20"
+                max="300"
+                placeholder="Ej. 74.50"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="alturaCm"
+                >Altura (Cm) <span style="color: red">*</span></label
+              >
+              <input
+                type="number"
+                id="alturaCm"
+                step="0.1"
+                min="100"
+                max="250"
+                placeholder="Ej. 175"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="porcentajeGrasa">% Grasa Corporal</label>
+              <input
+                type="number"
+                id="porcentajeGrasa"
+                step="0.1"
+                min="2"
+                max="70"
+                placeholder="Ej. 18.5"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="imcCalculado">IMC (Automático)</label>
+              <input
+                type="text"
+                id="imcCalculado"
+                placeholder="Se calcula solo"
+                readonly
+              />
+            </div>
+          </div>
+
+          <!-- Fila 3: Observaciones y Botones -->
+          <div class="fila-inferior">
+            <div class="form-group">
+              <label for="observaciones">Observaciones / Objetivos</label>
+              <input
+                type="text"
+                id="observaciones"
+                placeholder="Ej. Buen estado cardiovascular, objetivo hipertrofia..."
+              />
+            </div>
+
+            <div class="btn-group">
+              <button type="submit" id="btnGuardar" class="btn-guardar">
+                Guardar Evaluación
+              </button>
+              <button type="button" id="btnCancelar" class="btn-cancel">
+                Cancelar
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tarjeta Tabla -->
+      <div class="card">
+        <div class="tabla-header">
+          <h3>Historial de Evaluaciones</h3>
+          <input
+            type="text"
+            id="buscarEvaluacion"
+            class="buscador"
+            placeholder="Buscar por socio o entrenador..."
+          />
+        </div>
+
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th class="col-center">ID</th>
+                <th>Socio</th>
+                <th>Entrenador</th>
+                <th class="col-center">Peso</th>
+                <th class="col-center">Altura</th>
+                <th class="col-center">IMC</th>
+                <th class="col-center">% Grasa</th>
+                <th>Observaciones</th>
+                <th class="col-center">Fecha</th>
+                <th class="col-center">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tablaEvaluaciones"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

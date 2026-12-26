@@ -147,6 +147,14 @@ button:hover {
   background: #b45309;
 }
 
+.btn-activar {
+  background: #16a34a; /* Verde */
+}
+
+.btn-activar:hover {
+  background: #15803d; /* Verde más oscuro al pasar el mouse */
+}
+
 .btn-delete {
   background: #dc2626;
 }

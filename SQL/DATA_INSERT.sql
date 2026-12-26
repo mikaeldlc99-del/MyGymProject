@@ -35,7 +35,7 @@ GO
 -- 4. Entrenadores
 IF NOT EXISTS (SELECT 1 FROM Entrenadores)
 BEGIN
-    INSERT INTO Entrenadores (Nombres, Apellidos, Especialidad, Telefono, Activo) VALUES
+    INSERT INTO Entrenadores (Nombres, Apellidos, Especialidad, Telefono, Estado) VALUES
     ('Marco Antonio', 'Quispe Díaz', 'Musculación e Hipertrofia', '998877665', 1),
     ('Valeria', 'Gómez Cruz', 'Funcional y CrossFit', '966554433', 1);
 END
@@ -155,3 +155,16 @@ BEGIN
 END
 GO
 
+-- 15. Especialidades
+INSERT INTO dbo.Especialidades (NombreEspecialidad)
+SELECT v.Nombre
+FROM (VALUES 
+    ('Spinning y Cardio'),
+    ('Powerlifting y Fuerza'),
+    ('Yoga y Movilidad'),
+    ('Boxeo y Artes Marciales')
+) AS v(Nombre)
+WHERE NOT EXISTS (
+    SELECT 1 FROM dbo.Especialidades e WHERE e.NombreEspecialidad = v.Nombre
+);
+GO

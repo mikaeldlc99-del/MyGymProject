@@ -17,14 +17,16 @@
           <a href="/suscripciones">Suscripciones</a>
           <a href="/asistencias" class="active">Asistencia</a>
           <a href="/planes" class="solo-admin">Planes</a>
-        <a href="/pagos" class="solo-admin">Pagos</a>
-        <a href="/usuarios" class="solo-admin">Usuarios</a>
+          <a href="/pagos" class="solo-admin">Pagos</a>
+          <a href="/usuarios" class="solo-admin">Usuarios</a>
+          <a href="/entrenadores" >Entrenadores</a>
+          <a href="/evaluaciones" >Evaluaciones</a>
+          <a href="/rutinas">Rutinas</a>
           <a href="#" onclick="cerrarSesion()">Salir</a>
         </nav>
       </header>
 
       <div class="card">
-
         <form action="" class="form-grid" id="formAsistencia">
           <!-- Cajas de solo lectura (pueden ser <input readonly> o <label>) -->
           <div class="fila-datos">
@@ -32,13 +34,13 @@
             <input type="text" id="dni" placeholder="Ingresar DNI de Socio.." />
 
             <label for="clase">Clase / Área</label>
-                    <select id="clase">
-                        <option value="Acceso General">Acceso General</option>
-                        <option value="Musculación">Musculación</option>
-                        <option value="CrossFit">CrossFit</option>
-                        <option value="Spinning">Spinning</option>
-                        <option value="Yoga / Funcional">Yoga / Funcional</option>
-                    </select>
+            <select id="clase">
+              <option value="Acceso General">Acceso General</option>
+              <option value="Musculación">Musculación</option>
+              <option value="CrossFit">CrossFit</option>
+              <option value="Spinning">Spinning</option>
+              <option value="Yoga / Funcional">Yoga / Funcional</option>
+            </select>
 
             <button type="submit" class="btn-registrar">
               Verificar e Ingresar

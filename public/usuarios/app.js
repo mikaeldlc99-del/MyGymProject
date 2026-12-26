@@ -14,6 +14,14 @@ if (!usuarioActivo) {
   window.location.href = "/login";
 }
 
+const rolActual = (usuarioActivo.Rol || "").toLowerCase();
+const esAdmin = rolActual === "admin" || rolActual === "administrador";
+
+if (!esAdmin) {
+  alert('Acceso denegado: No tienes permisos de Administrador.');
+  window.location.href = '/menu';
+}
+
 // Función para cerrar sesión (puedes llamarla desde un botón onclick="cerrarSesion()")
 function cerrarSesion() {
   localStorage.removeItem("usuarioGym");
@@ -34,6 +42,10 @@ async function cargarUsuarios() {
 
     tablaUsuarios.innerHTML = "";
     listaUsuarios.forEach((usuario) => {
+      const botonEliminar = esAdmin
+        ? `<button class="btn-sm btn-delete" onclick="eliminarUsuario(${usuario.IdUsuario})">Eliminar</button>`
+        : "";
+
       const estadoHtml = usuario.Estado
         ? '<span class="badge-activo">Activo</span>'
         : '<span class="badge-inactivo">Inactivo</span>';
@@ -46,10 +58,10 @@ async function cargarUsuarios() {
                     <td class="col-center">${estadoHtml}</td>
                     <td class="col-center">
                         <button class="btn-sm btn btn-edit btn-sm" onclick="editarUsuario(${usuario.IdUsuario})">Editar</button>
-                        <button class="btn-sm btn-toggle" onclick="cambiarEstado(${usuario.IdUsuario})">
+                        <button class="btn-sm ${usuario.Estado ? "btn-toggle" : "btn-activar" } " onclick="cambiarEstado(${usuario.IdUsuario})">
                             ${usuario.Estado ? "Desactivar" : "Activar"}
                         </button>
-                        <button class="btn-sm btn btn-delete btn-sm" onclick="eliminarUsuario(${usuario.IdUsuario})">Eliminar</button>
+                        ${botonEliminar}
                     </td>
                 </tr>
             `;
@@ -166,6 +178,9 @@ async function eliminarUsuario(id) {
   try {
     const res = await fetch(`/api/usuarios/${id}`, {
       method: "DELETE",
+      headers: {
+        'x-rol': usuarioActivo.Rol
+    }
     });
 
     const data = await res.json();

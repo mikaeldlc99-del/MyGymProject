@@ -575,7 +575,14 @@ app.put("/api/usuarios/:id", async (req, res) => {
 });
 
 // 4. Eliminar usuario
-/* app.delete('/api/usuarios/:id', async (req, res) => {
+app.delete('/api/usuarios/:id', async (req, res) => {
+  const rol = (req.headers['x-rol'] || '').toLowerCase();
+
+  // Bloqueo de seguridad en el servidor
+  if (rol !== 'admin' && rol !== 'administrador') {
+    return res.status(403).json({ error: 'Acceso denegado: Solo un Administrador puede eliminar usuarios.' });
+  }
+
   const { id } = req.params;
   try {
     const pool = await poolPromise;
@@ -586,11 +593,17 @@ app.put("/api/usuarios/:id", async (req, res) => {
     res.json({ mensaje: 'Usuario eliminado correctamente' });
   } catch (error) {
     console.error(error);
+    if (error.number === 547) {
+      return res.status(400).json({ 
+        error: 'No se puede eliminar este usuario porque tiene registros asociados. Usa la opción Desactivar.' 
+      });
+    }
     res.status(500).json({ error: 'Error al eliminar el usuario' });
   }
-}); */
+});
 
-// 4.Activar/Desactivar Usuario
+
+// 5.Activar/Desactivar Usuario
 app.patch("/api/usuarios/:id/estado", async (req, res) => {
   const { id } = req.params;
   try {
@@ -736,7 +749,154 @@ app.get("/api/pagos", async (req, res) => {
   }
 });
 
+
+///////////////////////////////////////////////////////////////////////////////////////
+// ENTRENADORES Y ESPECIALIDADES
+///////////////////////////////////////////////////////////////////////////////////////
+
+// 1. Listar especialidades activas (para el <select>)
+app.get('/api/especialidades', async (req, res) => {
+  try {
+    const pool = await poolPromise;
+    const result = await pool.request().query(`
+      SELECT IdEspecialidad, NombreEspecialidad 
+      FROM Especialidades 
+      WHERE Estado = 1
+      ORDER BY NombreEspecialidad ASC
+    `);
+    res.json(result.recordset);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Error al obtener las especialidades' });
+  }
+});
+
+// 2. Listar todos los entrenadores con su especialidad
+app.get('/api/entrenadores', async (req, res) => {
+  try {
+    const pool = await poolPromise;
+    const result = await pool.request().query(`
+      SELECT 
+        ent.IdEntrenador,
+        ent.Nombres,
+        ent.Apellidos,
+        ent.IdEspecialidad,
+        esp.NombreEspecialidad AS Especialidad,
+        ent.Telefono,
+        ent.Estado
+      FROM Entrenadores ent
+      INNER JOIN Especialidades esp ON ent.IdEspecialidad = esp.IdEspecialidad
+      ORDER BY ent.IdEntrenador DESC
+    `);
+    res.json(result.recordset);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Error al obtener los entrenadores' });
+  }
+});
+
+// 3. Registrar nuevo entrenador
+app.post('/api/entrenadores', async (req, res) => {
+  const { Nombres, Apellidos, IdEspecialidad, Telefono } = req.body;
+
+  if (!Nombres || !Apellidos || !IdEspecialidad) {
+    return res.status(400).json({ error: 'Nombres, Apellidos y Especialidad son obligatorios.' });
+  }
+
+  try {
+    const pool = await poolPromise;
+    await pool.request()
+      .input('Nombres', sql.VarChar(100), Nombres)
+      .input('Apellidos', sql.VarChar(100), Apellidos)
+      .input('IdEspecialidad', sql.Int, IdEspecialidad)
+      .input('Telefono', sql.VarChar(20), Telefono || null)
+      .query(`
+        INSERT INTO Entrenadores (Nombres, Apellidos, IdEspecialidad, Telefono, Estado)
+        VALUES (@Nombres, @Apellidos, @IdEspecialidad, @Telefono, 1)
+      `);
+
+    res.status(201).json({ mensaje: 'Entrenador registrado correctamente' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Error al registrar el entrenador' });
+  }
+});
+
+// 4. Editar entrenador existente
+app.put('/api/entrenadores/:id', async (req, res) => {
+  const { id } = req.params;
+  const { Nombres, Apellidos, IdEspecialidad, Telefono } = req.body;
+
+  if (!Nombres || !Apellidos || !IdEspecialidad) {
+    return res.status(400).json({ error: 'Nombres, Apellidos y Especialidad son obligatorios.' });
+  }
+
+  try {
+    const pool = await poolPromise;
+    await pool.request()
+      .input('IdEntrenador', sql.Int, id)
+      .input('Nombres', sql.VarChar(100), Nombres)
+      .input('Apellidos', sql.VarChar(100), Apellidos)
+      .input('IdEspecialidad', sql.Int, IdEspecialidad)
+      .input('Telefono', sql.VarChar(20), Telefono || null)
+      .query(`
+        UPDATE Entrenadores
+        SET Nombres = @Nombres,
+            Apellidos = @Apellidos,
+            IdEspecialidad = @IdEspecialidad,
+            Telefono = @Telefono
+        WHERE IdEntrenador = @IdEntrenador
+      `);
+
+    res.json({ mensaje: 'Entrenador actualizado correctamente' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Error al actualizar el entrenador' });
+  }
+});
+
+// 5. Activar / Desactivar entrenador
+app.patch('/api/entrenadores/:id/estado', async (req, res) => {
+  const { id } = req.params;
+  try {
+    const pool = await poolPromise;
+    await pool.request()
+      .input('IdEntrenador', sql.Int, id)
+      .query('UPDATE Entrenadores SET Estado  = Estado ^ 1 WHERE IdEntrenador = @IdEntrenador');
+
+    res.json({ mensaje: 'Estado del entrenador actualizado' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Error al cambiar el estado del entrenador' });
+  }
+});
+
+
+
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`Servidor de MyGymProject corriendo en http://localhost:${PORT}`);
+});
+
+///////////////////////////////////////////////////////////////////////////////////////
+//EVALUACIONES
+///////////////////////////////////////////////////////////////////////////////////////
+
+
+// Obtener planes activos para el <select>
+app.get("/api/entrenadores", async (req, res) => {
+  try {
+    const pool = await poolPromise;
+    const result = await pool.request().query(`
+        SELECT 
+          Nombres + ' ' + Apellidos as Entrenador
+        FROM
+          Entrenadores
+        WHERE Estado = 1
+      `);
+      res.json(result.recordset);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Error al obtener los entrenadores" });
+  }
 });
