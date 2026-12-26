@@ -25,7 +25,37 @@ let listaEntrenadores = [];
 
 document.addEventListener('DOMContentLoaded', () => {
     cargarEntrenadoresActivos();
+    cargarSociosActivos();
 });
+
+
+async function cargarSociosActivos() {
+    try {
+        const res = await fetch('/api/entrenadores');
+        const socios = await res.json();
+
+        selectSocio.innerHTML = '<option value="" disabled selected>Seleccionar Socio *</option>';
+        
+                socios.forEach(socio => {
+            const etiqueta = socio.Estado ? '' : ' (Inactivo)';
+            selectSocio.innerHTML += `
+                <option value="${socio.IdSocio}">
+                    ${socio.Nombres} ${socio.Apellidos} - ${socio.DNI}${etiqueta}
+                </option>
+            `;
+        });
+
+
+        // Leer si viene un socioId en la URL (?socioId=5) y seleccionarlo automáticamente
+        const params = new URLSearchParams(window.location.search);
+        const socioIdUrl = params.get('socioId');
+        if (socioIdUrl) {
+            selectSocio.value = socioIdUrl;
+        }
+    } catch (error) {
+        console.error('Error cargando socios activos:', error);
+    }
+}
 
 async function cargarEntrenadoresActivos() {
     try {

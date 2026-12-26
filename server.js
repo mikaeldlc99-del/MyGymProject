@@ -900,3 +900,4 @@ app.get("/api/entrenadores", async (req, res) => {
     res.status(500).json({ error: "Error al obtener los entrenadores" });
   }
 });
+
