@@ -873,29 +873,43 @@ app.patch('/api/entrenadores/:id/estado', async (req, res) => {
 
 
 ///////////////////////////////////////////////////////////////////////////////////////
-//EVALUACIONES
+// EVALUACIONES FÍSICAS
 ///////////////////////////////////////////////////////////////////////////////////////
 
-
-// Obtener planes activos para el <select>
-app.get("/api/entrenadores", async (req, res) => {
+// 1. Listar evaluaciones con JOIN a Socios y Entrenadores
+app.get('/api/evaluaciones', async (req, res) => {
   try {
     const pool = await poolPromise;
     const result = await pool.request().query(`
-        SELECT 
-          Nombres + ' ' + Apellidos as Entrenador
-        FROM
-          Entrenadores
-        WHERE Estado = 1
-      `);
-      res.json(result.recordset);
+      SELECT 
+        ev.IdEvaluacion,
+        ev.IdSocio,
+        so.Nombres + ' ' + so.Apellidos AS Socio,
+        ev.IdEntrenador,
+        ent.Nombres + ' ' + ent.Apellidos AS Entrenador,
+        ev.PesoKg,
+        ev.AlturaCm,
+        ev.PorcentajeGrasa,
+        ev.Observaciones,
+        ev.FechaEvaluacion
+      FROM EvaluacionesFisicas ev
+      INNER JOIN Socios so ON ev.IdSocio = so.IdSocio
+      INNER JOIN Entrenadores ent ON ev.IdEntrenador = ent.IdEntrenador
+      ORDER BY ev.IdEvaluacion DESC
+    `);
+    res.json(result.recordset);
   } catch (error) {
     console.error(error);
-    res.status(500).json({ error: "Error al obtener los entrenadores" });
+    res.status(500).json({ error: 'Error al obtener las evaluaciones físicas' });
   }
 });
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  console.log(`Servidor de MyGymProject corriendo en http://localhost:${PORT}`);
+// 2. Registrar nueva evaluación física
+app.post('/api/evaluaciones', async (req, res) => {
+  const { IdSocio, IdEntrenador, PesoKg, AlturaCm, PorcentajeGrasa, Observaciones } = req.body;
+
+  if (!IdSocio || !IdEntrenador || !PesoKg || !AlturaCm) {
+    return res.status(400).json({ error: 'Socio, Entrenador, Peso y Altura son obligatorios.' });
+  }
 });
+
