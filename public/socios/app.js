@@ -102,6 +102,19 @@ if (btnCancelar) {
 formSocio.addEventListener('submit', async (e) => {
     e.preventDefault();
 
+    const dniIngresado = document.getElementById('dni').value.trim();
+const idEditando = idSocioEditando.value;
+
+const dniDuplicado = listaSocios.some(
+  s => s.DNI === dniIngresado && String(s.IdSocio) !== String(idEditando)
+);
+
+if (dniDuplicado) {
+  alert(`Ya existe un socio registrado con el DNI ${dniIngresado}.`);
+  return;
+}
+
+
     const id = idSocioEditando.value;
     const datosSocio = {
         Nombres: document.getElementById('nombres').value.trim(),

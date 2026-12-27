@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="../general-styles.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="icon" href="data:," />
+    <title>MyGymProject - Asignación de Rutinas</title>
+  </head>
+  <body>
+    <div class="container">
+      <header class="top-nav">
+        <h1>MyGymProject — Rutinas de Entrenamiento</h1>
+        <nav class="nav-links">
+          <a href="/menu">Panel principal</a>
+          <a href="/socios">Socios</a>
+          <a href="/suscripciones" class="solo-admin">Suscripciones</a>
+          <a href="/asistencias">Asistencia</a>
+          <a href="/planes" class="solo-admin">Planes</a>
+          <a href="/pagos" class="solo-admin">Pagos</a>
+          <a href="/usuarios" class="solo-admin">Usuarios</a>
+          <a href="/entrenadores">Entrenadores</a>
+          <a href="/evaluaciones">Evaluaciones</a>
+          <a href="/rutinas" class="active">Rutinas</a>
+          <a href="/productos">Productos</a>
+          <a href="#" onclick="cerrarSesion()">Salir</a>
+        </nav>
+      </header>
+
+      <!-- Formulario de Asignación -->
+      <div class="card">
+        <h3 id="tituloForm">Asignar / Editar Rutina</h3>
+        <form id="formRutina">
+          <input type="hidden" id="idRutinaEditando" />
+
+          <div class="fila-superior">
+            <div class="form-group">
+              <label for="selectSocio">Socio <span style="color: red;">*</span></label>
+              <select id="selectSocio" required>
+                <option value="">Seleccione un socio...</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="selectEntrenador">Entrenador <span style="color: red;">*</span></label>
+              <select id="selectEntrenador" required>
+                <option value="">Seleccione un entrenador...</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="nombreRutina">Nombre de la Rutina <span style="color: red;">*</span></label>
+              <input type="text" id="nombreRutina" placeholder="Ej. Hipertrofia Tren Superior (4 días)" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="descripcion">Descripción y Ejercicios <span style="color: red;">*</span></label>
+            <textarea id="descripcion" rows="4" placeholder="Lunes (Pecho/Tríceps): Press Banca 4x10, Aperturas 3x12..." required></textarea>
+          </div>
+
+          <div class="btn-group">
+            <button type="submit" id="btnGuardar" class="btn-guardar">Asignar Rutina</button>
+            <button type="button" id="btnCancelar" class="btn-cancel">Cancelar</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tabla de Rutinas -->
+      <div class="card">
+        <div class="tabla-header">
+          <h3>Rutinas Asignadas</h3>
+          <input type="text" id="buscarRutina" class="buscador" placeholder="Buscar por socio, entrenador o rutina..." />
+        </div>
+
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th class="col-center">ID</th>
+                <th>Socio</th>
+                <th>Entrenador</th>
+                <th>Nombre de Rutina</th>
+                <th>Descripción</th>
+                <th class="col-center">Fecha</th>
+                <th class="col-center">Estado</th>
+                <th class="col-center">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tablaRutinas"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="../general-styles.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="icon" href="data:," />
+    <title>MyGymProject - Punto de Venta</title>
+  </head>
+  <body>
+    <div class="container">
+      <header class="top-nav">
+        <h1>MyGymProject — Punto de Venta (Tienda)</h1>
+        <nav class="nav-links">
+          <a href="/menu">Panel principal</a>
+          <a href="/productos">Productos</a>
+          <a href="/ventas" class="active">Punto de Venta</a>
+          <a href="#" onclick="cerrarSesion()">Salir</a>
+        </nav>
+      </header>
+
+      <!-- Zona Superior: Selector de Productos (Izquierda) y Carrito (Derecha) -->
+      <div class="pos-grid">
+        <!-- Panel Izquierdo: Agregar Productos -->
+        <div class="card">
+          <h3>Agregar Producto al Carrito</h3>
+          <div class="form-vertical">
+            <div class="form-group">
+              <label for="selectProducto">Producto Disponible <span style="color: red;">*</span></label>
+              <select id="selectProducto">
+                <option value="">Seleccione un producto...</option>
+              </select>
+            </div>
+
+            <div class="fila-dos">
+              <div class="form-group">
+                <label for="precioUnitario">Precio Unitario (S/)</label>
+                <input type="text" id="precioUnitario" readonly placeholder="0.00" />
+              </div>
+
+              <div class="form-group">
+                <label for="cantidad">Cantidad <span style="color: red;">*</span></label>
+                <input type="number" id="cantidad" min="1" value="1" />
+              </div>
+            </div>
+
+            <button type="button" id="btnAgregarCarrito" class="btn-agregar">
+              + Agregar al Carrito
+            </button>
+          </div>
+        </div>
+
+        <!-- Panel Derecho: Resumen y Cobro -->
+        <div class="card">
+          <h3>Detalle de Venta</h3>
+
+          <div class="fila-dos" style="margin-bottom: 12px;">
+            <div class="form-group">
+              <label for="selectSocio">Socio (Opcional)</label>
+              <select id="selectSocio">
+                <option value="">Cliente Mostrador (General)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="metodoPago">Método de Pago <span style="color: red;">*</span></label>
+              <select id="metodoPago">
+                <option value="Efectivo">Efectivo</option>
+                <option value="Yape">Yape / Plin</option>
+                <option value="Tarjeta">Tarjeta</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Producto</th>
+                  <th class="col-center">Cant.</th>
+                  <th class="col-center">P. Unit</th>
+                  <th class="col-center">Subtotal</th>
+                  <th class="col-center">Quitar</th>
+                </tr>
+              </thead>
+              <tbody id="tablaCarrito">
+                <tr>
+                  <td colspan="5" class="col-center" style="color: #94a3b8;">Carrito vacío</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="total-bar">
+            <span>Total a Cobrar:</span>
+            <strong id="totalVenta">S/ 0.00</strong>
+          </div>
+
+          <button type="button" id="btnProcesarVenta" class="btn-cobrar-venta">
+            Registrar Venta y Cobrar
+          </button>
+        </div>
+      </div>
+
+      <!-- Historial de Ventas Realizadas -->
+      <div class="card">
+        <h3>Historial de Ventas</h3>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th class="col-center">ID</th>
+                <th>Cliente</th>
+                <th>Productos Vendidos</th>
+                <th class="col-center">Método</th>
+                <th class="col-center">Total</th>
+                <th class="col-center">Vendedor</th>
+                <th class="col-center">Fecha</th>
+              </tr>
+            </thead>
+            <tbody id="tablaHistorialVentas"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
