@@ -872,12 +872,6 @@ app.patch('/api/entrenadores/:id/estado', async (req, res) => {
 });
 
 
-
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  console.log(`Servidor de MyGymProject corriendo en http://localhost:${PORT}`);
-});
-
 ///////////////////////////////////////////////////////////////////////////////////////
 //EVALUACIONES
 ///////////////////////////////////////////////////////////////////////////////////////
@@ -901,3 +895,7 @@ app.get("/api/entrenadores", async (req, res) => {
   }
 });
 
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+  console.log(`Servidor de MyGymProject corriendo en http://localhost:${PORT}`);
+});
