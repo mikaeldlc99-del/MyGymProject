@@ -872,32 +872,125 @@ app.patch('/api/entrenadores/:id/estado', async (req, res) => {
 });
 
 
+///////////////////////////////////////////////////////////////////////////////////////
+// EVALUACIONES FÍSICAS
+///////////////////////////////////////////////////////////////////////////////////////
+
+// 1. Listar evaluaciones con JOIN a Socios y Entrenadores
+app.get('/api/evaluaciones', async (req, res) => {
+  try {
+    const pool = await poolPromise;
+    const result = await pool.request().query(`
+      SELECT 
+        ev.IdEvaluacion,
+        ev.IdSocio,
+        so.Nombres + ' ' + so.Apellidos AS Socio,
+        ev.IdEntrenador,
+        ent.Nombres + ' ' + ent.Apellidos AS Entrenador,
+        ev.PesoKg,
+        ev.AlturaCm,
+        ev.PorcentajeGrasa,
+        ev.Observaciones,
+        ev.FechaEvaluacion
+      FROM EvaluacionesFisicas ev
+      INNER JOIN Socios so ON ev.IdSocio = so.IdSocio
+      INNER JOIN Entrenadores ent ON ev.IdEntrenador = ent.IdEntrenador
+      ORDER BY ev.IdEvaluacion DESC
+    `);
+    res.json(result.recordset);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Error al obtener las evaluaciones físicas' });
+  }
+});
+
+// 2. Registrar nueva evaluación física
+app.post('/api/evaluaciones', async (req, res) => {
+  const { IdSocio, IdEntrenador, PesoKg, AlturaCm, PorcentajeGrasa, Observaciones } = req.body;
+
+  if (!IdSocio || !IdEntrenador || !PesoKg || !AlturaCm) {
+    return res.status(400).json({ error: 'Socio, Entrenador, Peso y Altura son obligatorios.' });
+  }
+
+  try {
+    const pool = await poolPromise;
+    await pool.request()
+      .input('IdSocio', sql.Int, IdSocio)
+      .input('IdEntrenador', sql.Int, IdEntrenador)
+      .input('PesoKg', sql.Decimal(5, 2), PesoKg)
+      .input('AlturaCm', sql.Decimal(5, 2), AlturaCm)
+      .input('PorcentajeGrasa', sql.Decimal(4, 2), PorcentajeGrasa || null)
+      .input('Observaciones', sql.VarChar(255), Observaciones || null)
+      .query(`
+        INSERT INTO EvaluacionesFisicas (IdSocio, IdEntrenador, PesoKg, AlturaCm, PorcentajeGrasa, Observaciones, FechaEvaluacion)
+        VALUES (@IdSocio, @IdEntrenador, @PesoKg, @AlturaCm, @PorcentajeGrasa, @Observaciones, GETDATE())
+      `);
+
+    res.status(201).json({ mensaje: 'Evaluación física registrada correctamente' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Error al registrar la evaluación física' });
+  }
+});
+
+// 3. Actualizar evaluación física
+app.put('/api/evaluaciones/:id', async (req, res) => {
+  const { id } = req.params;
+  const { IdSocio, IdEntrenador, PesoKg, AlturaCm, PorcentajeGrasa, Observaciones } = req.body;
+
+  if (!IdSocio || !IdEntrenador || !PesoKg || !AlturaCm) {
+    return res.status(400).json({ error: 'Socio, Entrenador, Peso y Altura son obligatorios.' });
+  }
+
+  try {
+    const pool = await poolPromise;
+    await pool.request()
+      .input('IdEvaluacion', sql.Int, id)
+      .input('IdSocio', sql.Int, IdSocio)
+      .input('IdEntrenador', sql.Int, IdEntrenador)
+      .input('PesoKg', sql.Decimal(5, 2), PesoKg)
+      .input('AlturaCm', sql.Decimal(5, 2), AlturaCm)
+      .input('PorcentajeGrasa', sql.Decimal(4, 2), PorcentajeGrasa || null)
+      .input('Observaciones', sql.VarChar(255), Observaciones || null)
+      .query(`
+        UPDATE EvaluacionesFisicas
+        SET IdSocio = @IdSocio,
+            IdEntrenador = @IdEntrenador,
+            PesoKg = @PesoKg,
+            AlturaCm = @AlturaCm,
+            PorcentajeGrasa = @PorcentajeGrasa,
+            Observaciones = @Observaciones
+        WHERE IdEvaluacion = @IdEvaluacion
+      `);
+
+    res.json({ mensaje: 'Evaluación actualizada correctamente' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Error al actualizar la evaluación' });
+  }
+});
+
+// 4. Eliminar evaluación física
+app.delete('/api/evaluaciones/:id', async (req, res) => {
+  const { id } = req.params;
+  try {
+    const pool = await poolPromise;
+    await pool.request()
+      .input('IdEvaluacion', sql.Int, id)
+      .query('DELETE FROM EvaluacionesFisicas WHERE IdEvaluacion = @IdEvaluacion');
+
+    res.json({ mensaje: 'Evaluación eliminada correctamente' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Error al eliminar la evaluación' });
+  }
+});
+   
+
+
+
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`Servidor de MyGymProject corriendo en http://localhost:${PORT}`);
 });
-
-///////////////////////////////////////////////////////////////////////////////////////
-//EVALUACIONES
-///////////////////////////////////////////////////////////////////////////////////////
-
-
-// Obtener planes activos para el <select>
-app.get("/api/entrenadores", async (req, res) => {
-  try {
-    const pool = await poolPromise;
-    const result = await pool.request().query(`
-        SELECT 
-          Nombres + ' ' + Apellidos as Entrenador
-        FROM
-          Entrenadores
-        WHERE Estado = 1
-      `);
-      res.json(result.recordset);
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Error al obtener los entrenadores" });
-  }
-});
-

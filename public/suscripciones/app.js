@@ -111,7 +111,8 @@ async function cargarSociosActivos() {
         const res = await fetch('/api/socios');
         const socios = await res.json();
 
-        selectSocio.innerHTML = '<option value="" disabled selected>Seleccionar Socio *</option>';
+        selectSocio.innerHTML = 
+        '<option value="" disabled selected>Seleccionar Socio *</option>';
         
                 socios.forEach(socio => {
             const etiqueta = socio.Estado ? '' : ' (Inactivo)';
