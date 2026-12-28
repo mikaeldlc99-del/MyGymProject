@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="../general-styles.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="icon" href="data:," />
+    <title>MyGymProject - Discos y Pesas</title>
+  </head>
+  <body>
+    <div class="container">
+      <header class="top-nav">
+        <h1>MyGymProject — Inventario de Discos y Pesas</h1>
+        <nav class="nav-links">
+          <a href="/menu">Panel principal</a>
+          <a href="/maquinas">Máquinas</a>
+          <a href="/discos" class="active">Discos y Pesas</a>
+          <a href="#" onclick="cerrarSesion()">Salir</a>
+        </nav>
+      </header>
+
+      <!-- Formulario -->
+      <div class="card">
+        <h3 id="tituloForm">Registrar / Editar Discos o Pesas</h3>
+        <form id="formDisco" class="form-grid">
+          <input type="hidden" id="idDiscoEditando" />
+
+          <div class="form-group">
+            <label for="tipo">Tipo <span style="color: red;">*</span></label>
+            <select id="tipo" required>
+              <option value="Disco Olímpico">Disco Olímpico</option>
+              <option value="Disco Estándar">Disco Estándar</option>
+              <option value="Mancuerna">Mancuerna</option>
+              <option value="Barra Olímpica">Barra Olímpica</option>
+              <option value="Kettlebell (Pesa Rusa)">Kettlebell (Pesa Rusa)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="pesoKg">Peso Unitario (Kg) <span style="color: red;">*</span></label>
+            <input type="number" id="pesoKg" step="0.25" min="0.5" placeholder="Ej. 20.00" required />
+          </div>
+
+          <div class="form-group">
+            <label for="cantidadTotal">Cantidad Total <span style="color: red;">*</span></label>
+            <input type="number" id="cantidadTotal" min="1" placeholder="Ej. 12" required />
+          </div>
+
+          <div class="form-group">
+            <label for="material">Material</label>
+            <select id="material">
+              <option value="Caucho / Bumper">Caucho / Bumper</option>
+              <option value="Hierro Fundido">Hierro Fundido</option>
+              <option value="Acero Cromado">Acero Cromado</option>
+              <option value="Neopreno / Vinilo">Neopreno / Vinilo</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="estado">Estado <span style="color: red;">*</span></label>
+            <select id="estado" required>
+              <option value="Disponible">Disponible</option>
+              <option value="En Mantenimiento">En Mantenimiento</option>
+              <option value="Dañado">Dañado</option>
+            </select>
+          </div>
+
+          <div class="btn-group">
+            <button type="submit" id="btnGuardar" class="btn-guardar">Guardar</button>
+            <button type="button" id="btnCancelar" class="btn-cancel">Cancelar</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tabla de Inventario -->
+      <div class="card">
+        <div class="tabla-header">
+          <h3>Detalle de Discos y Pesas</h3>
+          <span id="pesoTotalGimnasio" class="badge-peso-total">Peso Total: 0 kg</span>
+        </div>
+
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th class="col-center">ID</th>
+                <th>Tipo</th>
+                <th class="col-center">Peso Unitario</th>
+                <th class="col-center">Cantidad</th>
+                <th class="col-center">Peso Subtotal</th>
+                <th class="col-center">Material</th>
+                <th class="col-center">Estado</th>
+                <th class="col-center">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tablaDiscos"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

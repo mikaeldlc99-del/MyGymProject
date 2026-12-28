@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="../general-styles.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="icon" href="data:," />
+    <title>MyGymProject - Inventario de Máquinas</title>
+  </head>
+  <body>
+    <div class="container">
+      <header class="top-nav">
+        <h1>MyGymProject — Inventario de Máquinas</h1>
+        <nav class="nav-links">
+          <a href="/menu">Panel principal</a>
+          <a href="/socios" >Socios</a>
+          <a href="/suscripciones">Suscripciones</a>
+          <a href="/asistencias">Asistencia</a>
+          <a href="/planes" class="solo-admin">Planes</a>
+          <a href="/pagos" class="solo-admin">Pagos</a>
+          <a href="/usuarios" class="solo-admin">Usuarios</a>
+          <a href="/entrenadores" >Entrenadores</a>
+          <a href="/evaluaciones" >Evaluaciones</a>
+          <a href="/rutinas">Rutinas</a>
+          <a href="/productos">Productos</a>
+          <a href="/maquinas" class="active">Maquinas</a>
+          <a href="#" onclick="cerrarSesion()">Salir</a>
+        </nav>
+      </header>
+
+      <!-- Formulario de Máquina -->
+      <div class="card">
+        <h3 id="tituloForm">Registrar / Editar Máquina</h3>
+        <form id="formMaquina">
+          <input type="hidden" id="idMaquinaEditando" />
+
+          <div class="fila-cuatro">
+            <div class="form-group">
+              <label for="nombre">Nombre de Máquina <span style="color: red;">*</span></label>
+              <input type="text" id="nombre" placeholder="Ej. Prensa de Piernas 45°" required />
+            </div>
+
+            <div class="form-group">
+              <label for="marca">Marca</label>
+              <input type="text" id="marca" placeholder="Ej. Life Fitness" />
+            </div>
+
+            <div class="form-group">
+              <label for="numeroSerie">N° de Serie</label>
+              <input type="text" id="numeroSerie" placeholder="Ej. LF-99201" />
+            </div>
+
+            <div class="form-group">
+              <label for="zona">Zona <span style="color: red;">*</span></label>
+              <select id="zona" required>
+                <option value="Piernas">Piernas</option>
+                <option value="Cardio">Cardio</option>
+                <option value="Pecho y Espalda">Pecho y Espalda</option>
+                <option value="Brazos y Hombros">Brazos y Hombros</option>
+                <option value="Peso Libre">Peso Libre</option>
+                <option value="Funcional">Funcional</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="fila-cuatro">
+            <div class="form-group">
+              <label for="estado">Estado <span style="color: red;">*</span></label>
+              <select id="estado" required>
+                <option value="Operativa">Operativa</option>
+                <option value="En Mantenimiento">En Mantenimiento</option>
+                <option value="Fuera de Servicio">Fuera de Servicio</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="fechaAdquisicion">Fecha Adquisición</label>
+              <input type="date" id="fechaAdquisicion" />
+            </div>
+
+            <div class="form-group">
+              <label for="ultimoMantenimiento">Último Mantenimiento</label>
+              <input type="date" id="ultimoMantenimiento" />
+            </div>
+
+            <div class="form-group">
+              <label for="imagenUrl">Ruta / URL Imagen</label>
+              <input type="text" id="imagenUrl" placeholder="/img/maquinas/prensa.jpg" />
+            </div>
+          </div>
+
+          <div class="btn-group">
+            <button type="submit" id="btnGuardar" class="btn-guardar">Guardar Máquina</button>
+            <button type="button" id="btnCancelar" class="btn-cancel">Cancelar</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tabla de Máquinas -->
+      <div class="card">
+        <div class="tabla-header">
+          <h3>Equipamiento Registrado</h3>
+          <input type="text" id="buscarMaquina" class="buscador" placeholder="Buscar por nombre, marca o zona..." />
+        </div>
+
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th class="col-center">ID</th>
+                <th>Máquina</th>
+                <th>Marca / Serie</th>
+                <th class="col-center">Zona</th>
+                <th class="col-center">Adquisición</th>
+                <th class="col-center">Últ. Mantenimiento</th>
+                <th class="col-center">Estado</th>
+                <th class="col-center">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tablaMaquinas"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
