@@ -14,16 +14,26 @@
         <h1>MyGymProject — Registro y Control de Planes</h1>
         <nav class="nav-links">
           <a href="/menu">Panel principal</a>
-          <a href="/socios">Socios</a>
+          <a href="/socios" >Socios</a>
           <a href="/suscripciones">Suscripciones</a>
-          <a href="/asistencias">Asistencia</a>
-          <a href="/planes" class="active">Planes</a>
-          <a href="/pagos">Pagos</a>
-          <a href="/usuarios">Usuarios</a>
-          <a href="/entrenadores" >Entrenadores</a>
-          <a href="/evaluaciones" >Evaluaciones</a>
+          <a href="/asistencias" >Asistencia</a>
+
+          <!-- Solo Admin -->
+          <a href="/planes" class="solo-admin active">Planes</a>
+          <a href="/pagos" class="solo-admin">Pagos</a>
+          <a href="/usuarios" class="solo-admin"></a>>Usuarios</a>
+
+          <!-- Admin y Entrenadores -->
+          <a href="/entrenadores" class="solo-admin"></a>>Entrenadores</a>
+          <a href="/evaluaciones">Evaluaciones</a>
           <a href="/rutinas">Rutinas</a>
-          <a href="/productos">Productos</a>
+
+          <!-- Tienda e Inventario -->
+          <a href="/productos" class="solo-admin"></a>>Productos</a>
+          <a href="/ventas" class="solo-admin"></a>>Ventas</a>
+          <a href="/maquinas" class="solo-admin"></a>>Máquinas</a>
+          <a href="/discos" class="solo-admin"></a>>Discos y pesas</a>
+
           <a href="#" onclick="cerrarSesion()">Salir</a>
         </nav>
       </header>

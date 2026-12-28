@@ -12,12 +12,11 @@ if (!usuarioActivo) {
     window.location.href = "/login";
 }
 
-const rol = (usuarioActivo.Rol || "").toLowerCase();
-if (rol !== "admin" && rol !== "administrador" && rol !== "entrenador") {
-    alert("Acceso denegado: No tienes permisos para el Área de Entrenamiento.");
-    window.location.href = "/menu";
+const rol = (usuarioActivo.Rol || '').toLowerCase();
+if (rol !== 'admin' && rol !== 'administrador' && rol !== 'entrenador') {
+  alert('Acceso denegado: No tienes permisos para el Área de Entrenamiento.');
+  window.location.href = '/menu';
 }
-
 function cerrarSesion() {
     localStorage.removeItem("usuarioGym");
     window.location.href = "/login";

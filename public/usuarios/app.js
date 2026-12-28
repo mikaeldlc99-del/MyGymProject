@@ -14,12 +14,13 @@ if (!usuarioActivo) {
   window.location.href = "/login";
 }
 
-const rolActual = (usuarioActivo.Rol || "").toLowerCase();
-const esAdmin = rolActual === "admin" || rolActual === "administrador";
+const rol = (usuarioActivo.Rol || '').toLowerCase();
+const esAdmin = rol === 'admin' || rol === 'administrador';
 
 if (!esAdmin) {
-  alert('Acceso denegado: No tienes permisos de Administrador.');
-  window.location.href = '/menu';
+  document.querySelectorAll('.solo-admin').forEach(enlace => {
+    enlace.style.display = 'none';
+  });
 }
 
 // Función para cerrar sesión (puedes llamarla desde un botón onclick="cerrarSesion()")
