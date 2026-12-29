@@ -6,25 +6,6 @@ const pesoTotalEl = document.getElementById('pesoTotalGimnasio');
 const btnGuardar = document.getElementById('btnGuardar');
 const btnCancelar = document.getElementById('btnCancelar');
 
-const usuarioActivo = JSON.parse(localStorage.getItem('usuarioGym'));
-if (!usuarioActivo) {
-  window.location.href = '/login';
-}
-
-const rol = (usuarioActivo.Rol || '').toLowerCase();
-const esAdmin = rol === 'admin' || rol === 'administrador';
-
-if (!esAdmin) {
-  document.querySelectorAll('.solo-admin').forEach(enlace => {
-    enlace.style.display = 'none';
-  });
-}
-
-function cerrarSesion() {
-  localStorage.removeItem('usuarioGym');
-  window.location.href = '/login';
-}
-
 let listaDiscos = [];
 
 document.addEventListener('DOMContentLoaded', cargarDiscos);

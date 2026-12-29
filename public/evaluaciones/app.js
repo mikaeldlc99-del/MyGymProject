@@ -13,24 +13,6 @@ const buscarInput = document.getElementById('buscarEvaluacion');
 const btnGuardar = document.getElementById('btnGuardar');
 const btnCancelar = document.getElementById('btnCancelar');
 
-// Verificar si hay sesión activa
-const usuarioActivo = JSON.parse(localStorage.getItem("usuarioGym"));
-if (!usuarioActivo) {
-  window.location.href = "/login";
-}
-
-const rol = (usuarioActivo.Rol || '').toLowerCase();
-if (rol !== 'admin' && rol !== 'administrador' && rol !== 'entrenador') {
-  alert('Acceso denegado: No tienes permisos para el Área de Entrenamiento.');
-  window.location.href = '/menu';
-}
-
-// Función para cerrar sesión (puedes llamarla desde un botón onclick="cerrarSesion()")
-function cerrarSesion() {
-  localStorage.removeItem("usuarioGym");
-  window.location.href = "/login";
-}
-
 let listaEntrenadores = [];
 let listaEvaluaciones = [];
 

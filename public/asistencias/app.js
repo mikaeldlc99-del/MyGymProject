@@ -4,29 +4,6 @@ const selectClase = document.getElementById('clase');
 const divMensaje = document.getElementById('mensaje');
 const tbody = document.getElementById('tabla-asistencias');
 
-// Verificar si hay sesión activa
-const usuarioActivo = JSON.parse(localStorage.getItem('usuarioGym'));
-if (!usuarioActivo) {
-  window.location.href = '/login';
-}
-
-const rol = (usuarioActivo.Rol || '').toLowerCase();
-const esAdmin = rol === 'admin' || rol === 'administrador';
-
-if (!esAdmin) {
-  document.querySelectorAll('.solo-admin').forEach(enlace => {
-    enlace.style.display = 'none';
-  });
-}
-
-
-// Función para cerrar sesión (puedes llamarla desde un botón onclick="cerrarSesion()")
-function cerrarSesion() {
-  localStorage.removeItem('usuarioGym');
-  window.location.href = '/login';
-}
-
-
 document.addEventListener('DOMContentLoaded', cargarAsistenciasHoy);
 
 formAsistencia.addEventListener('submit', async (e) => {
