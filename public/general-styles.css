@@ -20,6 +20,15 @@ body {
   margin: 0 auto;
 }
 
+body.modo-claro {
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+
+body.modo-claro .top-nav h1 {
+  color: #0f172a !important;
+}
+
 /* ====== HEADER Y NAVEGACIÓN ====== */
 .top-nav {
   display: flex;

@@ -1,13 +1,61 @@
 .main-container {
   padding: 20px;
-  background-color: #f8fafc;
   min-height: 100vh;
+}
+
+.btn-tema {
+  background-color: #334155;
+  color: #f8fafc;
+  border: 1px solid #475569;
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-tema:hover {
+  background-color: #475569;
+}
+
+/* ====== ESTILOS MODO CLARO EN MENÚ ====== */
+body.modo-claro {
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+
+body.modo-claro h1,
+body.modo-claro .barra-usuario {
+  color: #0f172a !important;
+}
+
+body.modo-claro .btn-tema {
+  background-color: #ffffff;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+}
+
+/* Devuelve el ícono de usuario a oscuro en modo claro */
+body.modo-claro .icono-blanco {
+  filter: none;
+}
+
+body.modo-claro .infoUsuario {
+  color: black;
 }
 
 h1 {
   text-align: center;
-  color: #1e293b;
   margin-bottom: 40px;
+}
+
+.icono-blanco {
+  filter: brightness(0) invert(1);
+}
+
+.infoUsuario {
+  color: white;
 }
 
 .panel-grid {

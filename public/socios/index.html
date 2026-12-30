@@ -13,35 +13,32 @@
 <body>
   <div class="container">
     <header class="top-nav">
-      <h1>MyGymProject — Registro y Control de Socios</h1>
-      <nav class="nav-links">
-        <a href="/menu">Panel principal</a>
-        <a href="/socios" class="active">Socios</a>
-        <a href="/suscripciones">Suscripciones</a>
-        <a href="/asistencias">Asistencia</a>
+        <h1>MyGymProject — Registro y Control de Socios</h1>
+        <nav class="nav-links">
+          <a href="/menu">Panel principal</a>
+          <a href="/socios" class="active">Socios</a>
+          <a href="/suscripciones">Suscripciones</a>
+          <a href="/asistencias">Asistencia</a>
 
-        <!-- Solo Admin -->
-        <a href="/planes" class="solo-admin">Planes</a>
-        <a href="/pagos" class="solo-admin">Pagos</a>
-        <a href="/usuarios" class="solo-admin">Usuarios</a>
+          <!-- Admin y Recepción -->
+          <a href="/planes" class="rol-recepcion">Planes</a>
+          <a href="/pagos" class="rol-recepcion">Pagos</a>
+          <a href="/productos" class="rol-recepcion">Productos</a>
+          <a href="/ventas" class="rol-recepcion">Ventas</a>
 
-        <!-- Admin y Entrenadores -->
-        <a href="/entrenadores" class="solo-admin">Entrenadores</a>
-        <a href="/evaluaciones">Evaluaciones</a>
-        <a href="/rutinas">Rutinas</a>
+          <!-- Admin y Entrenador -->
+          <a href="/evaluaciones" class="rol-entrenamiento">Evaluaciones</a>
+          <a href="/rutinas" class="rol-entrenamiento">Rutinas</a>
 
-        <!-- Tienda e Inventario -->
-        <a href="/productos" class="solo-admin">Productos</a>
-        <a href="/ventas" class="solo-admin">Ventas</a>
-        <a href="/maquinas" class="solo-admin">Máquinas</a>
-        <a href="/discos" class="solo-admin">Discos y pesas</a>
+          <!-- Exclusivo Admin -->
+          <a href="/usuarios" class="solo-admin">Usuarios</a>
+          <a href="/entrenadores" class="solo-admin">Entrenadores</a>
+          <a href="/maquinas" class="solo-admin">Máquinas</a>
+          <a href="/discos" class="solo-admin">Discos y pesas</a>
 
-        <a href="#" onclick="cerrarSesion()">Salir</a>
-      </nav>
-
-
-      </nav>
-    </header>
+          <a href="#" onclick="cerrarSesion()">Salir</a>
+        </nav>
+      </header>
 
     <div class="card">
       <h3 id="tituloForm">Nuevo Socio</h3>

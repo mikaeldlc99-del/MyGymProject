@@ -7,7 +7,7 @@ if (!usuarioActivo) {
 // 2. Definir roles disponibles globalmente
 const rol = (usuarioActivo.Rol || '').toLowerCase();
 const esAdmin = rol === 'admin' || rol === 'administrador';
-const esEntrenador = rol === 'entrenador';
+const esEntrenador = rol === 'entrenador' || rol === 'entrenador';
 const esRecepcion = rol === 'recepcion' || rol === 'recepción';
 
 // 3. Ocultar enlaces o tarjetas según las clases del HTML
@@ -36,4 +36,34 @@ function exigirRol(...rolesPermitidos) {
     alert('Acceso denegado: No tienes permisos para ver este módulo.');
     window.location.href = '/menu';
   }
+}
+
+// ====== MODO CLARO / OSCURO GLOBAL ======
+function aplicarTemaGuardado() {
+  const tema = localStorage.getItem('temaGym') || 'oscuro';
+  const btnTema = document.getElementById('btnTema');
+
+  if (tema === 'claro') {
+    document.body.classList.add('modo-claro');
+    if (btnTema) btnTema.textContent = '🌙 Modo Oscuro';
+  } else {
+    document.body.classList.remove('modo-claro');
+    if (btnTema) btnTema.textContent = '☀️ Modo Claro';
+  }
+}
+
+function alternarTema() {
+  const esClaro = document.body.classList.toggle('modo-claro');
+  localStorage.setItem('temaGym', esClaro ? 'claro' : 'oscuro');
+  aplicarTemaGuardado();
+}
+
+document.addEventListener('DOMContentLoaded', aplicarTemaGuardado);
+
+if (!esAdmin) {
+  document.querySelectorAll('.solo-admin').forEach(el => {
+    const tarjetaPadre = el.closest('.card');
+    if (tarjetaPadre) tarjetaPadre.style.display = 'none';
+    else el.style.display = 'none';
+  });
 }

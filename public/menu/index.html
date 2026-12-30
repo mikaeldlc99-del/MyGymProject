@@ -3,13 +3,23 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="../general-styles.css" />
     <link rel="stylesheet" href="styles.css" />
     <title>Mike's Gym General Panel</title>
   </head>
   <body>
     <div class="main-container">
       <div class="barra-usuario">
-        <span id="infoUsuario"></span>
+        <button
+          type="button"
+          id="btnTema"
+          onclick="alternarTema()"
+          class="btn-tema"
+          title="Cambiar tema"
+        >
+          ☀️ Modo Claro
+        </button>
+        <span id="infoUsuario" class="infoUsuario"></span>
         <button type="button" onclick="cerrarSesion()" class="btn-logout">
           Cerrar Sesión
         </button>
@@ -18,92 +28,100 @@
       <h1>Mike's Gym General Panel</h1>
       <div class="card-container">
         <div class="panel-grid">
-          <!-- Tarjeta Socios -->
+          <!-- Vistas para TODOS (Admin, Recepción y Entrenador) -->
           <div class="card">
             <a href="/socios" class="tarjeta-modulo">
-              <img src="img/socios1.jpg" alt="" />
+              <img src="img/socios1.jpg" alt="Socios" />
               <span>SOCIOS</span>
             </a>
           </div>
 
-          <!-- Tarjeta Suscripciones -->
           <div class="card">
             <a href="/suscripciones" class="tarjeta-modulo">
-              <img src="img/susc1.png" alt="" />
+              <img src="img/susc1.png" alt="Suscripciones" />
               <span>SUSCRIPCIONES</span>
             </a>
           </div>
 
-          <!-- Tarjeta Asistencias -->
           <div class="card">
             <a href="/asistencias" class="tarjeta-modulo">
-              <img src="img/asist1.png" alt="" />
+              <img src="img/asist1.png" alt="Asistencias" />
               <span>ASISTENCIAS</span>
             </a>
           </div>
 
-          <!-- Tarjeta Planes -->
-          <div class="card">
-            <a href="/planes" class="tarjeta-modulo solo-admin">
-              <img src="img/planes1.png" alt="" />
+          <!-- Vistas para ADMIN y RECEPCIÓN (sin solo-admin) -->
+          <div class="card rol-recepcion">
+            <a href="/planes" class="tarjeta-modulo">
+              <img src="img/planes1.png" alt="Planes" />
               <span>PLANES</span>
             </a>
           </div>
 
-          <!-- Tarjeta Pagos -->
-          <a href="/pagos" class="tarjeta-modulo tsolo-admin">
-            <img src="img/pagos1.jpg" alt="" />
-            <span>PAGOS</span>
-          </a>
+          <div class="card rol-recepcion">
+            <a href="/pagos" class="tarjeta-modulo">
+              <img src="img/pagos1.jpg" alt="Pagos" />
+              <span>PAGOS</span>
+            </a>
+          </div>
 
-          <!-- Tarjeta Usuarios -->
-          <a href="/usuarios" class="tarjeta-modulo solo-admin">
-            <img src="img/usuarios1.jpg" alt="" />
-            <span>USUARIOS</span>
-          </a>
+          <div class="card rol-recepcion">
+            <a href="/productos" class="tarjeta-modulo">
+              <img src="img/producto.png" alt="Productos" />
+              <span>PRODUCTOS</span>
+            </a>
+          </div>
 
-          <!-- Tarjeta Entrenadores -->
-          <a href="/entrenadores" class="tarjeta-modulo solo-admin">
-            <img src="img/entrenador.png" alt="Entrenadores" />
-            <span>ENTRENADORES</span>
-          </a>
+          <div class="card rol-recepcion">
+            <a href="/ventas" class="tarjeta-modulo">
+              <img src="img/ventas.jpg" alt="Ventas" />
+              <span>VENTAS</span>
+            </a>
+          </div>
 
-          <!-- Tarjeta Evaluaciones Físicas -->
-          <a href="/evaluaciones" class="tarjeta-modulo rol-entrenamiento">
-            <img src="img/evaluaciones.jpg" alt="Evaluaciones Físicas" />
-            <span>EVALUACIONES FISICAS</span>
-          </a>
+          <!-- Vistas para ADMIN y ENTRENADOR (clase en el .card exterior) -->
+          <div class="card rol-entrenamiento">
+            <a href="/evaluaciones" class="tarjeta-modulo">
+              <img src="img/evaluaciones.jpg" alt="Evaluaciones Físicas" />
+              <span>EVALUACIONES FISICAS</span>
+            </a>
+          </div>
 
-          <!-- Tarjeta Rutinas -->
-          <a href="/rutinas" class="tarjeta-modulo rol-entrenamiento">
-            <img src="img/rutinas.jpg" alt="Rutinas" />
-            <span>RUTINAS</span>
-          </a>
+          <div class="card rol-entrenamiento">
+            <a href="/rutinas" class="tarjeta-modulo">
+              <img src="img/rutinas.jpg" alt="Rutinas" />
+              <span>RUTINAS</span>
+            </a>
+          </div>
 
-          <!-- Tarjeta Productos -->
-          <a href="/productos" class="tarjeta-modulo solo-admin">
-            <img src="img/producto.png" alt="Rutinas" />
-            <span>PRODUCTOS</span>
-          </a>
+          <!-- Vistas EXCLUSIVAS DE ADMIN -->
+          <div class="card solo-admin">
+            <a href="/usuarios" class="tarjeta-modulo">
+              <img src="img/usuarios1.jpg" alt="Usuarios" />
+              <span>USUARIOS</span>
+            </a>
+          </div>
 
-          <!-- Tarjeta Ventas -->
-          <a href="/ventas" class="tarjeta-modulo solo-admin">
-            <img src="img/ventas.jpg" alt="Ventas" />
-            <span>VENTAS</span>
-          </a>
+          <div class="card solo-admin">
+            <a href="/entrenadores" class="tarjeta-modulo">
+              <img src="img/entrenador.png" alt="Entrenadores" />
+              <span>ENTRENADORES</span>
+            </a>
+          </div>
 
-          <!-- Tarjeta Maquinas -->
-          <a href="/maquinas" class="tarjeta-modulo solo-admin">
-            <img src="img/maquinas.png" alt="Maquinas" />
-            <span>MAQUINAS</span>
-          </a>
+          <div class="card solo-admin">
+            <a href="/maquinas" class="tarjeta-modulo">
+              <img src="img/maquinas.png" alt="Máquinas" />
+              <span>MAQUINAS</span>
+            </a>
+          </div>
 
-          <!-- Tarjeta Maquinas -->
-          <a href="/discos" class="tarjeta-modulo solo-admin">
-            <img src="img/discos.jpg" alt="Discos y pesas" />
-            <span>DISCOS Y PESAS</span>
-          </a>
-
+          <div class="card solo-admin">
+            <a href="/discos" class="tarjeta-modulo">
+              <img src="img/discos.jpg" alt="Discos y pesas" />
+              <span>DISCOS Y PESAS</span>
+            </a>
+          </div>
         </div>
 
         <!-- <div class="card">

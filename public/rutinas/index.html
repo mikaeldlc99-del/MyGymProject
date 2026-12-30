@@ -13,29 +13,29 @@
       <header class="top-nav">
         <h1>MyGymProject — Rutinas de Entrenamiento</h1>
         <nav class="nav-links">
-                <a href="/menu">Panel principal</a>
-                <a href="/socios">Socios</a>
-                <a href="/suscripciones">Suscripciones</a>
-                <a href="/asistencias">Asistencia</a>
-            
-                <!-- Solo Admin -->
-                <a href="/planes" class="solo-admin">Planes</a>
-                <a href="/pagos" class="solo-admin">Pagos</a>
-                <a href="/usuarios" class="solo-admin">Usuarios</a>
-            
-                <!-- Admin y Entrenadores -->
-                <a href="/entrenadores" class="solo-admin">Entrenadores</a>
-                <a href="/evaluaciones">Evaluaciones</a>
-                <a href="/rutinas" class="active">Rutinas</a>
-            
-                <!-- Tienda e Inventario -->
-                <a href="/productos" class="solo-admin">Productos</a>
-                <a href="/ventas" class="solo-admin">Ventas</a>
-                <a href="/maquinas" class="solo-admin">Máquinas</a>
-                <a href="/discos" class="solo-admin">Discos y pesas</a>
-            
-                <a href="#" onclick="cerrarSesion()">Salir</a>
-            </nav>
+          <a href="/menu">Panel principal</a>
+          <a href="/socios">Socios</a>
+          <a href="/suscripciones">Suscripciones</a>
+          <a href="/asistencias">Asistencia</a>
+
+          <!-- Admin y Recepción -->
+          <a href="/planes" class="rol-recepcion">Planes</a>
+          <a href="/pagos" class="rol-recepcion">Pagos</a>
+          <a href="/productos" class="rol-recepcion">Productos</a>
+          <a href="/ventas" class="rol-recepcion">Ventas</a>
+
+          <!-- Admin y Entrenador -->
+          <a href="/evaluaciones" class="rol-entrenamiento">Evaluaciones</a>
+          <a href="/rutinas" class="rol-entrenamiento active">Rutinas</a>
+
+          <!-- Exclusivo Admin -->
+          <a href="/usuarios" class="solo-admin">Usuarios</a>
+          <a href="/entrenadores" class="solo-admin">Entrenadores</a>
+          <a href="/maquinas" class="solo-admin">Máquinas</a>
+          <a href="/discos" class="solo-admin">Discos y pesas</a>
+
+          <a href="#" onclick="cerrarSesion()">Salir</a>
+        </nav>
       </header>
 
       <!-- Formulario de Asignación -->
@@ -46,33 +46,55 @@
 
           <div class="fila-superior">
             <div class="form-group">
-              <label for="selectSocio">Socio <span style="color: red;">*</span></label>
+              <label for="selectSocio"
+                >Socio <span style="color: red">*</span></label
+              >
               <select id="selectSocio" required>
                 <option value="">Seleccione un socio...</option>
               </select>
             </div>
 
             <div class="form-group">
-              <label for="selectEntrenador">Entrenador <span style="color: red;">*</span></label>
+              <label for="selectEntrenador"
+                >Entrenador <span style="color: red">*</span></label
+              >
               <select id="selectEntrenador" required>
                 <option value="">Seleccione un entrenador...</option>
               </select>
             </div>
 
             <div class="form-group">
-              <label for="nombreRutina">Nombre de la Rutina <span style="color: red;">*</span></label>
-              <input type="text" id="nombreRutina" placeholder="Ej. Hipertrofia Tren Superior (4 días)" required />
+              <label for="nombreRutina"
+                >Nombre de la Rutina <span style="color: red">*</span></label
+              >
+              <input
+                type="text"
+                id="nombreRutina"
+                placeholder="Ej. Hipertrofia Tren Superior (4 días)"
+                required
+              />
             </div>
           </div>
 
           <div class="form-group">
-            <label for="descripcion">Descripción y Ejercicios <span style="color: red;">*</span></label>
-            <textarea id="descripcion" rows="4" placeholder="Lunes (Pecho/Tríceps): Press Banca 4x10, Aperturas 3x12..." required></textarea>
+            <label for="descripcion"
+              >Descripción y Ejercicios <span style="color: red">*</span></label
+            >
+            <textarea
+              id="descripcion"
+              rows="4"
+              placeholder="Lunes (Pecho/Tríceps): Press Banca 4x10, Aperturas 3x12..."
+              required
+            ></textarea>
           </div>
 
           <div class="btn-group">
-            <button type="submit" id="btnGuardar" class="btn-guardar">Asignar Rutina</button>
-            <button type="button" id="btnCancelar" class="btn-cancel">Cancelar</button>
+            <button type="submit" id="btnGuardar" class="btn-guardar">
+              Asignar Rutina
+            </button>
+            <button type="button" id="btnCancelar" class="btn-cancel">
+              Cancelar
+            </button>
           </div>
         </form>
       </div>
@@ -81,7 +103,12 @@
       <div class="card">
         <div class="tabla-header">
           <h3>Rutinas Asignadas</h3>
-          <input type="text" id="buscarRutina" class="buscador" placeholder="Buscar por socio, entrenador o rutina..." />
+          <input
+            type="text"
+            id="buscarRutina"
+            class="buscador"
+            placeholder="Buscar por socio, entrenador o rutina..."
+          />
         </div>
 
         <div class="table-responsive">

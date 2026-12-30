@@ -14,25 +14,25 @@
         <h1>MyGymProject — Registro y Control de Planes</h1>
         <nav class="nav-links">
           <a href="/menu">Panel principal</a>
-          <a href="/socios" >Socios</a>
+          <a href="/socios">Socios</a>
           <a href="/suscripciones">Suscripciones</a>
-          <a href="/asistencias" >Asistencia</a>
+          <a href="/asistencias">Asistencia</a>
 
-          <!-- Solo Admin -->
-          <a href="/planes" class="solo-admin active">Planes</a>
-          <a href="/pagos" class="solo-admin">Pagos</a>
-          <a href="/usuarios" class="solo-admin"></a>>Usuarios</a>
+          <!-- Admin y Recepción -->
+          <a href="/planes" class="rol-recepcion active">Planes</a>
+          <a href="/pagos" class="rol-recepcion">Pagos</a>
+          <a href="/productos" class="rol-recepcion">Productos</a>
+          <a href="/ventas" class="rol-recepcion">Ventas</a>
 
-          <!-- Admin y Entrenadores -->
-          <a href="/entrenadores" class="solo-admin"></a>>Entrenadores</a>
-          <a href="/evaluaciones">Evaluaciones</a>
-          <a href="/rutinas">Rutinas</a>
+          <!-- Admin y Entrenador -->
+          <a href="/evaluaciones" class="rol-entrenamiento">Evaluaciones</a>
+          <a href="/rutinas" class="rol-entrenamiento">Rutinas</a>
 
-          <!-- Tienda e Inventario -->
-          <a href="/productos" class="solo-admin"></a>>Productos</a>
-          <a href="/ventas" class="solo-admin"></a>>Ventas</a>
-          <a href="/maquinas" class="solo-admin"></a>>Máquinas</a>
-          <a href="/discos" class="solo-admin"></a>>Discos y pesas</a>
+          <!-- Exclusivo Admin -->
+          <a href="/usuarios" class="solo-admin">Usuarios</a>
+          <a href="/entrenadores" class="solo-admin">Entrenadores</a>
+          <a href="/maquinas" class="solo-admin">Máquinas</a>
+          <a href="/discos" class="solo-admin">Discos y pesas</a>
 
           <a href="#" onclick="cerrarSesion()">Salir</a>
         </nav>
@@ -44,28 +44,60 @@
           <input type="hidden" id="idPlanEditando" />
 
           <div class="form-group">
-            <label for="nombrePlan">Nombre de Plan <span style="color: red;">*</span></label>
-            <input type="text" id="nombrePlan" placeholder="Ej. Plan Mensual Musculación" required />
+            <label for="nombrePlan"
+              >Nombre de Plan <span style="color: red">*</span></label
+            >
+            <input
+              type="text"
+              id="nombrePlan"
+              placeholder="Ej. Plan Mensual Musculación"
+              required
+            />
           </div>
 
           <div class="form-group">
-            <label for="duracion">Duración (Días) <span style="color: red;">*</span></label>
-            <input type="number" id="duracion" min="1" placeholder="Ej. 30" required />
+            <label for="duracion"
+              >Duración (Días) <span style="color: red">*</span></label
+            >
+            <input
+              type="number"
+              id="duracion"
+              min="1"
+              placeholder="Ej. 30"
+              required
+            />
           </div>
 
           <div class="form-group">
-            <label for="precio">Precio (S/) <span style="color: red;">*</span></label>
-            <input type="number" id="precio" step="0.01" min="0" placeholder="Ej. 80.00" required />
+            <label for="precio"
+              >Precio (S/) <span style="color: red">*</span></label
+            >
+            <input
+              type="number"
+              id="precio"
+              step="0.01"
+              min="0"
+              placeholder="Ej. 80.00"
+              required
+            />
           </div>
 
           <div class="form-group">
             <label for="descripcion">Descripción (Opcional)</label>
-            <input type="text" id="descripcion" placeholder="Ej. Acceso total a sala de pesas" />
+            <input
+              type="text"
+              id="descripcion"
+              placeholder="Ej. Acceso total a sala de pesas"
+            />
           </div>
 
           <div class="btn-group">
-            <button type="submit" id="btnGuardar" class="btn-guardar">Guardar Plan</button>
-            <button type="button" id="btnCancelar" class="btn-cancel">Cancelar</button>
+            <button type="submit" id="btnGuardar" class="btn-guardar">
+              Guardar Plan
+            </button>
+            <button type="button" id="btnCancelar" class="btn-cancel">
+              Cancelar
+            </button>
           </div>
         </form>
       </div>

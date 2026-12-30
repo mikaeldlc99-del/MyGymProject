@@ -1,3 +1,5 @@
+exigirRol('recepcion', 'recepción');
+
 const tablaProductos = document.getElementById('tablaProductos');
 const formProducto = document.getElementById('formProducto');
 const tituloForm = document.getElementById('tituloForm');

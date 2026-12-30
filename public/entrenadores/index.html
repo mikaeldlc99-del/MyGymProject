@@ -14,25 +14,25 @@
         <h1>MyGymProject — Área de Entrenamiento</h1>
         <nav class="nav-links">
           <a href="/menu">Panel principal</a>
-          <a href="/socios" >Socios</a>
+          <a href="/socios">Socios</a>
           <a href="/suscripciones">Suscripciones</a>
-          <a href="/asistencias" >Asistencia</a>
+          <a href="/asistencias">Asistencia</a>
 
-          <!-- Solo Admin -->
-          <a href="/planes">Planes</a>
-          <a href="/pagos">Pagos</a>
-          <a href="/usuarios">Usuarios</a>
+          <!-- Admin y Recepción -->
+          <a href="/planes" class="rol-recepcion">Planes</a>
+          <a href="/pagos" class="rol-recepcion">Pagos</a>
+          <a href="/productos" class="rol-recepcion">Productos</a>
+          <a href="/ventas" class="rol-recepcion">Ventas</a>
 
-          <!-- Admin y Entrenadores -->
-          <a href="/entrenadores">Entrenadores</a>
-          <a href="/evaluaciones">Evaluaciones</a>
-          <a href="/rutinas">Rutinas</a>
+          <!-- Admin y Entrenador -->
+          <a href="/evaluaciones" class="rol-entrenamiento">Evaluaciones</a>
+          <a href="/rutinas" class="rol-entrenamiento">Rutinas</a>
 
-          <!-- Tienda e Inventario -->
-          <a href="/productos">Productos</a>
-          <a href="/ventas">Ventas</a>
-          <a href="/maquinas">Máquinas</a>
-          <a href="/discos">Discos y pesas</a>
+          <!-- Exclusivo Admin -->
+          <a href="/usuarios" class="solo-admin">Usuarios</a>
+          <a href="/entrenadores" class="solo-admin active">Entrenadores</a>
+          <a href="/maquinas" class="solo-admin">Máquinas</a>
+          <a href="/discos" class="solo-admin">Discos y pesas</a>
 
           <a href="#" onclick="cerrarSesion()">Salir</a>
         </nav>
@@ -44,17 +44,33 @@
           <input type="hidden" id="idEntrenadorEditando" />
 
           <div class="form-group">
-            <label for="nombres">Nombres <span style="color: red;">*</span></label>
-            <input type="text" id="nombres" placeholder="Ej. Marco Antonio" required />
+            <label for="nombres"
+              >Nombres <span style="color: red">*</span></label
+            >
+            <input
+              type="text"
+              id="nombres"
+              placeholder="Ej. Marco Antonio"
+              required
+            />
           </div>
 
           <div class="form-group">
-            <label for="apellidos">Apellidos <span style="color: red;">*</span></label>
-            <input type="text" id="apellidos" placeholder="Ej. Quispe Díaz" required />
+            <label for="apellidos"
+              >Apellidos <span style="color: red">*</span></label
+            >
+            <input
+              type="text"
+              id="apellidos"
+              placeholder="Ej. Quispe Díaz"
+              required
+            />
           </div>
 
           <div class="form-group">
-            <label for="idEspecialidad">Especialidad <span style="color: red;">*</span></label>
+            <label for="idEspecialidad"
+              >Especialidad <span style="color: red">*</span></label
+            >
             <select id="idEspecialidad" required>
               <option value="">Seleccione especialidad...</option>
             </select>
@@ -66,8 +82,12 @@
           </div>
 
           <div class="btn-group">
-            <button type="submit" id="btnGuardar" class="btn-guardar">Guardar Entrenador</button>
-            <button type="button" id="btnCancelar" class="btn-cancel">Cancelar</button>
+            <button type="submit" id="btnGuardar" class="btn-guardar">
+              Guardar Entrenador
+            </button>
+            <button type="button" id="btnCancelar" class="btn-cancel">
+              Cancelar
+            </button>
           </div>
         </form>
       </div>

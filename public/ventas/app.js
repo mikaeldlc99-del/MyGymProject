@@ -1,3 +1,4 @@
+exigirRol('recepcion', 'recepción');
 const selectProducto = document.getElementById('selectProducto');
 const inputPrecioUnitario = document.getElementById('precioUnitario');
 const inputCantidad = document.getElementById('cantidad');

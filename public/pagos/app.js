@@ -1,3 +1,5 @@
+exigirRol('recepcion', 'recepción');
+
 const tablaPagos = document.getElementById('tablaPagos');
 const ingresosHoyEl = document.getElementById('ingresosHoy');
 const ingresosMesEl = document.getElementById('ingresosMes');

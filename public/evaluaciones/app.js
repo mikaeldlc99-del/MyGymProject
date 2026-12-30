@@ -1,3 +1,5 @@
+exigirRol('entrenador');
+
 const selectEvaluador = document.getElementById("selectEntrenador");
 const selectSocio = document.getElementById("selectSocio");
 const tablaEvaluaciones = document.getElementById('tablaEvaluaciones');

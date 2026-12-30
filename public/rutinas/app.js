@@ -1,3 +1,5 @@
+exigirRol('entrenador');
+
 const tablaRutinas = document.getElementById('tablaRutinas');
 const formRutina = document.getElementById('formRutina');
 const tituloForm = document.getElementById('tituloForm');

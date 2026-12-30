@@ -14,27 +14,27 @@
         <h1>MyGymProject — Punto de Venta (Tienda)</h1>
         <nav class="nav-links">
           <a href="/menu">Panel principal</a>
-                <a href="/socios">Socios</a>
-                <a href="/suscripciones">Suscripciones</a>
-                <a href="/asistencias">Asistencia</a>
+          <a href="/socios">Socios</a>
+          <a href="/suscripciones">Suscripciones</a>
+          <a href="/asistencias">Asistencia</a>
 
-                <!-- Solo Admin -->
-                <a href="/planes">Planes</a>
-                <a href="/pagos">Pagos</a>
-                <a href="/usuarios">Usuarios</a>
+          <!-- Admin y Recepción -->
+          <a href="/planes" class="rol-recepcion">Planes</a>
+          <a href="/pagos" class="rol-recepcion">Pagos</a>
+          <a href="/productos" class="rol-recepcion">Productos</a>
+          <a href="/ventas" class="rol-recepcion active">Ventas</a>
 
-                <!-- Admin y Entrenadores -->
-                <a href="/entrenadores">Entrenadores</a>
-                <a href="/evaluaciones">Evaluaciones</a>
-                <a href="/rutinas">Rutinas</a>
+          <!-- Admin y Entrenador -->
+          <a href="/evaluaciones" class="rol-entrenamiento">Evaluaciones</a>
+          <a href="/rutinas" class="rol-entrenamiento">Rutinas</a>
 
-                <!-- Tienda e Inventario -->
-                <a href="/productos">Productos</a>
-                <a href="/ventas" class="active">Ventas</a>
-                <a href="/maquinas">Máquinas</a>
-                <a href="/discos">Discos y pesas</a>
+          <!-- Exclusivo Admin -->
+          <a href="/usuarios" class="solo-admin">Usuarios</a>
+          <a href="/entrenadores" class="solo-admin">Entrenadores</a>
+          <a href="/maquinas" class="solo-admin">Máquinas</a>
+          <a href="/discos" class="solo-admin">Discos y pesas</a>
 
-                <a href="#" onclick="cerrarSesion()">Salir</a>
+          <a href="#" onclick="cerrarSesion()">Salir</a>
         </nav>
       </header>
 
@@ -45,7 +45,9 @@
           <h3>Agregar Producto al Carrito</h3>
           <div class="form-vertical">
             <div class="form-group">
-              <label for="selectProducto">Producto Disponible <span style="color: red;">*</span></label>
+              <label for="selectProducto"
+                >Producto Disponible <span style="color: red">*</span></label
+              >
               <select id="selectProducto">
                 <option value="">Seleccione un producto...</option>
               </select>
@@ -54,11 +56,18 @@
             <div class="fila-dos">
               <div class="form-group">
                 <label for="precioUnitario">Precio Unitario (S/)</label>
-                <input type="text" id="precioUnitario" readonly placeholder="0.00" />
+                <input
+                  type="text"
+                  id="precioUnitario"
+                  readonly
+                  placeholder="0.00"
+                />
               </div>
 
               <div class="form-group">
-                <label for="cantidad">Cantidad <span style="color: red;">*</span></label>
+                <label for="cantidad"
+                  >Cantidad <span style="color: red">*</span></label
+                >
                 <input type="number" id="cantidad" min="1" value="1" />
               </div>
             </div>
@@ -73,7 +82,7 @@
         <div class="card">
           <h3>Detalle de Venta</h3>
 
-          <div class="fila-dos" style="margin-bottom: 12px;">
+          <div class="fila-dos" style="margin-bottom: 12px">
             <div class="form-group">
               <label for="selectSocio">Socio (Opcional)</label>
               <select id="selectSocio">
@@ -82,7 +91,9 @@
             </div>
 
             <div class="form-group">
-              <label for="metodoPago">Método de Pago <span style="color: red;">*</span></label>
+              <label for="metodoPago"
+                >Método de Pago <span style="color: red">*</span></label
+              >
               <select id="metodoPago">
                 <option value="Efectivo">Efectivo</option>
                 <option value="Yape">Yape / Plin</option>
@@ -104,7 +115,9 @@
               </thead>
               <tbody id="tablaCarrito">
                 <tr>
-                  <td colspan="5" class="col-center" style="color: #94a3b8;">Carrito vacío</td>
+                  <td colspan="5" class="col-center" style="color: #94a3b8">
+                    Carrito vacío
+                  </td>
                 </tr>
               </tbody>
             </table>

@@ -1,3 +1,5 @@
+exigirRol('recepcion', 'recepción');
+
 const tablaPlanes = document.getElementById("tablaPlanes");
 const formPlanes = document.getElementById("formPlanes");
 const tituloForm = document.getElementById("tituloForm");
