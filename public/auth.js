@@ -25,6 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // 4. Función global para cerrar sesión
 function cerrarSesion() {
+  localStorage.removeItem('tokenGym');
   localStorage.removeItem('usuarioGym');
   window.location.href = '/login';
 }
@@ -67,3 +68,31 @@ if (!esAdmin) {
     else el.style.display = 'none';
   });
 }
+
+const tokenGym = localStorage.getItem('tokenGym');
+if (!tokenGym && !window.location.pathname.includes('/login')) {
+  window.location.href = '/login';
+}
+
+// Interceptor automático para enviar el Token en cada petición fetch()
+const fetchOriginal = window.fetch;
+window.fetch = async (url, options = {}) => {
+  if (typeof url === 'string' && url.startsWith('/api/')) {
+    options.headers = {
+      ...options.headers,
+      'Authorization': `Bearer ${localStorage.getItem('tokenGym')}`
+    };
+  }
+
+  const respuesta = await fetchOriginal(url, options);
+
+  // Si el servidor dice que el token expiró o es falso (401), expulsar al login
+  if (respuesta.status === 401) {
+    localStorage.removeItem('tokenGym');
+    localStorage.removeItem('usuarioGym');
+    window.location.href = '/login';
+  }
+
+  return respuesta;
+};
+
