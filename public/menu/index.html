@@ -26,6 +26,27 @@
       </div>
 
       <h1>Mike's Gym General Panel</h1>
+
+      <!-- Dashboard de Estadísticas (Solo Admin) -->
+      <div class="dashboard-grid solo-admin" id="dashboardStats">
+        <div class="stat-card">
+          <span class="stat-titulo">Ingresos del Mes</span>
+          <strong class="stat-valor verde" id="statIngresos">S/ 0.00</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-titulo">Socios Activos</span>
+          <strong class="stat-valor azul" id="statSocios">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-titulo">Asistencias Hoy</span>
+          <strong class="stat-valor celeste" id="statAsistencias">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-titulo">Stock Bajo (Tienda)</span>
+          <strong class="stat-valor alerta" id="statAlertas">0</strong>
+        </div>
+      </div>
+
       <div class="card-container">
         <div class="panel-grid">
           <!-- Vistas para TODOS (Admin, Recepción y Entrenador) -->

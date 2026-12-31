@@ -10,8 +10,37 @@ const esAdmin = rol === 'admin' || rol === 'administrador';
 const esEntrenador = rol === 'entrenador' || rol === 'entrenador';
 const esRecepcion = rol === 'recepcion' || rol === 'recepción';
 
+function renderizarNavbar() {
+  const nav = document.querySelector('nav.nav-links');
+  if (!nav) return;
+
+  const rutaActual = window.location.pathname.replace(/\/$/, '');
+  const enlaces = [
+    { href: '/menu', texto: 'Panel principal', clase: '' },
+    { href: '/socios', texto: 'Socios', clase: '' },
+    { href: '/suscripciones', texto: 'Suscripciones', clase: '' },
+    { href: '/asistencias', texto: 'Asistencia', clase: '' },
+    { href: '/planes', texto: 'Planes', clase: 'rol-recepcion' },
+    { href: '/pagos', texto: 'Pagos', clase: 'rol-recepcion' },
+    { href: '/productos', texto: 'Productos', clase: 'rol-recepcion' },
+    { href: '/ventas', texto: 'Ventas', clase: 'rol-recepcion' },
+    { href: '/evaluaciones', texto: 'Evaluaciones', clase: 'rol-entrenamiento' },
+    { href: '/rutinas', texto: 'Rutinas', clase: 'rol-entrenamiento' },
+    { href: '/usuarios', texto: 'Usuarios', clase: 'solo-admin' },
+    { href: '/entrenadores', texto: 'Entrenadores', clase: 'solo-admin' },
+    { href: '/maquinas', texto: 'Máquinas', clase: 'solo-admin' },
+    { href: '/discos', texto: 'Discos y pesas', clase: 'solo-admin' }
+  ];
+
+  nav.innerHTML = enlaces.map(item => {
+    const activo = rutaActual === item.href ? 'active' : '';
+    return `<a href="${item.href}" class="${item.clase} ${activo}">${item.texto}</a>`;
+  }).join('') + `<a href="#" onclick="cerrarSesion()">Salir</a>`;
+}
+
 // 3. Ocultar enlaces o tarjetas según las clases del HTML
 document.addEventListener('DOMContentLoaded', () => {
+  renderizarNavbar();
   if (!esAdmin) {
     document.querySelectorAll('.solo-admin').forEach(el => el.style.display = 'none');
   }
@@ -21,6 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!esAdmin && !esRecepcion) {
     document.querySelectorAll('.rol-recepcion').forEach(el => el.style.display = 'none');
   }
+
 });
 
 // 4. Función global para cerrar sesión
@@ -95,4 +125,31 @@ window.fetch = async (url, options = {}) => {
 
   return respuesta;
 };
+
+// ====== ALERTAS MODERNAS GLOBALES (SweetAlert2) ======
+const alertNativo = window.alert;
+
+const scriptSwal = document.createElement('script');
+scriptSwal.src = 'https://' + 'cdn.jsdelivr.net' + '/npm/sweetalert2@11';
+document.head.appendChild(scriptSwal);
+
+window.alert = function (mensaje) {
+  if (typeof Swal !== 'undefined') {
+    const esError = /error|denegado|insuficiente|incorrecto|no se pudo|obligatorio|ya existe|ya pertenece|ya está/i.test(mensaje);
+    const esClaro = document.body.classList.contains('modo-claro');
+
+    Swal.fire({
+      text: mensaje,
+      icon: esError ? 'error' : 'success',
+      confirmButtonColor: '#0284c7',
+      background: esClaro ? '#ffffff' : '#1e293b',
+      color: esClaro ? '#0f172a' : '#f8fafc',
+      timer: esError ? undefined : 2500,
+      showConfirmButton: esError
+    });
+  } else {
+    alertNativo(mensaje);
+  }
+};
+
 

@@ -148,3 +148,55 @@ img {
 .icono-usuario {
   color: #06b6d4;
 } /* Celeste */
+
+/*DASHBOARD*/
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  max-width: 1000px;
+  margin: 0 auto 24px auto;
+}
+
+.stat-card {
+  background: var(--bg-tarjeta, #1e293b);
+  border: 1px solid #334155;
+  border-radius: 12px;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.stat-titulo {
+  font-size: 13px;
+  color: #94a3b8;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.stat-valor {
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.stat-valor.verde { color: #22c55e; }
+.stat-valor.azul { color: #60a5fa; }
+.stat-valor.celeste { color: #38bdf8; }
+.stat-valor.alerta { color: #f87171; }
+
+body.modo-claro .stat-card {
+  background: #ffffff;
+  border-color: #cbd5e1;
+}
+
+body.modo-claro .stat-titulo {
+  color: #475569;
+}
+
+@media (max-width: 800px) {
+  .dashboard-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
