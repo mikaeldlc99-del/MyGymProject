@@ -162,7 +162,7 @@ app.put("/api/usuarios/:id", async (req, res) => {
 ///////////////////////////////////////////////////////////////////////////////////////
 
 // 1. Listar todos los socios
-app.get("/api/socios", async (req, res) => {
+app.get("/api/socios", verificarToken, async (req, res) => {
   try {
     const pool = await poolPromise;
     const result = await pool
@@ -176,7 +176,7 @@ app.get("/api/socios", async (req, res) => {
 });
 
 // 2. Registrar un nuevo socio
-app.post("/api/socios", async (req, res) => {
+app.post("/api/socios", verificarToken, async (req, res) => {
   // 1. Verificar si el DNI ya está registrado
   const existeDni = await pool
     .request()
@@ -221,7 +221,7 @@ app.post("/api/socios", async (req, res) => {
 });
 
 // 3. Editar datos de un socio existente
-app.put("/api/socios/:id", async (req, res) => {
+app.put("/api/socios/:id", verificarToken, async (req, res) => {
   // Verificar que otro socio distinto (IdSocio != @IdSocio) no tenga ese DNI
   const existeDni = await pool
     .request()
@@ -273,7 +273,7 @@ app.put("/api/socios/:id", async (req, res) => {
 });
 
 // 4. Cambiar estado del socio (Activo <-> Inactivo)
-app.patch("/api/socios/:id/estado", async (req, res) => {
+app.patch("/api/socios/:id/estado", verificarToken, async (req, res) => {
   const { id } = req.params;
 
   try {
@@ -295,7 +295,7 @@ app.patch("/api/socios/:id/estado", async (req, res) => {
 //SUSCRIPCIONES
 ///////////////////////////////////////////////////////////////////////////////////////
 // 1. Listar todos las suscripciones
-app.get("/api/suscripciones", async (req, res) => {
+app.get("/api/suscripciones", verificarToken, async (req, res) => {
   try {
     const pool = await poolPromise;
 
@@ -346,7 +346,7 @@ app.get("/api/planes", async (req, res) => {
 });
 
 // Registrar nueva suscripción y su pago en una transacción
-app.post("/api/suscripciones", async (req, res) => {
+app.post("/api/suscripciones", verificarToken, async (req, res) => {
   const { IdSocio, IdPlan, FechaInicio, FechaFin, Monto, MetodoPago } =
     req.body;
   const pool = await poolPromise;
@@ -525,7 +525,7 @@ app.post("/api/asistencias", async (req, res) => {
 });
 
 // 2. Obtener asistencias de hoy
-app.get("/api/asistencias/hoy", async (req, res) => {
+app.get("/api/asistencias/hoy", verificarToken,  async (req, res) => {
   try {
     const pool = await poolPromise;
     const result = await pool.request().query(`
@@ -795,7 +795,7 @@ app.patch("/api/planes/:id/estado", async (req, res) => {
 ///////////////////////////////////////////////////////////////////////////////////////
 // PAGOS (Historial y Resumen)
 ///////////////////////////////////////////////////////////////////////////////////////
-app.get("/api/pagos", async (req, res) => {
+app.get("/api/pagos", verificarToken, async (req, res) => {
   try {
     const pool = await poolPromise;
     const result = await pool.request().query(`
@@ -826,7 +826,7 @@ app.get("/api/pagos", async (req, res) => {
 ///////////////////////////////////////////////////////////////////////////////////////
 
 // 1. Listar especialidades activas (para el <select>)
-app.get("/api/especialidades", async (req, res) => {
+app.get("/api/especialidades", verificarToken, async (req, res) => {
   try {
     const pool = await poolPromise;
     const result = await pool.request().query(`
@@ -843,7 +843,7 @@ app.get("/api/especialidades", async (req, res) => {
 });
 
 // 2. Listar todos los entrenadores con su especialidad
-app.get("/api/entrenadores", async (req, res) => {
+app.get("/api/entrenadores", verificarToken, async (req, res) => {
   try {
     const pool = await poolPromise;
     const result = await pool.request().query(`
@@ -956,7 +956,7 @@ app.patch("/api/entrenadores/:id/estado", async (req, res) => {
 ///////////////////////////////////////////////////////////////////////////////////////
 
 // 1. Listar evaluaciones con JOIN a Socios y Entrenadores
-app.get("/api/evaluaciones", async (req, res) => {
+app.get("/api/evaluaciones", verificarToken, async (req, res) => {
   try {
     const pool = await poolPromise;
     const result = await pool.request().query(`
@@ -986,7 +986,7 @@ app.get("/api/evaluaciones", async (req, res) => {
 });
 
 // 2. Registrar nueva evaluación física
-app.post("/api/evaluaciones", async (req, res) => {
+app.post("/api/evaluaciones", verificarToken, async (req, res) => {
   const {
     IdSocio,
     IdEntrenador,
@@ -1026,7 +1026,7 @@ app.post("/api/evaluaciones", async (req, res) => {
 });
 
 // 3. Actualizar evaluación física
-app.put("/api/evaluaciones/:id", async (req, res) => {
+app.put("/api/evaluaciones/:id", verificarToken, async (req, res) => {
   const { id } = req.params;
   const {
     IdSocio,
@@ -1072,7 +1072,7 @@ app.put("/api/evaluaciones/:id", async (req, res) => {
 });
 
 // 4. Eliminar evaluación física
-app.delete("/api/evaluaciones/:id", async (req, res) => {
+app.delete("/api/evaluaciones/:id", verificarToken, async (req, res) => {
   const { id } = req.params;
   try {
     const pool = await poolPromise;
@@ -1095,7 +1095,7 @@ app.delete("/api/evaluaciones/:id", async (req, res) => {
 ///////////////////////////////////////////////////////////////////////////////////////
 
 // 1. Listar rutinas con JOIN a Socios y Entrenadores
-app.get("/api/rutinas", async (req, res) => {
+app.get("/api/rutinas", verificarToken, async (req, res) => {
   try {
     const pool = await poolPromise;
     const result = await pool.request().query(`
@@ -1122,7 +1122,7 @@ app.get("/api/rutinas", async (req, res) => {
 });
 
 // 2. Registrar nueva rutina
-app.post("/api/rutinas", async (req, res) => {
+app.post("/api/rutinas", verificarToken, async (req, res) => {
   const { IdSocio, IdEntrenador, NombreRutina, Descripcion } = req.body;
 
   if (!IdSocio || !IdEntrenador || !NombreRutina || !Descripcion) {
@@ -1151,7 +1151,7 @@ app.post("/api/rutinas", async (req, res) => {
 });
 
 // 3. Editar rutina existente
-app.put("/api/rutinas/:id", async (req, res) => {
+app.put("/api/rutinas/:id", verificarToken, async (req, res) => {
   const { id } = req.params;
   const { IdSocio, IdEntrenador, NombreRutina, Descripcion } = req.body;
 
@@ -1186,7 +1186,7 @@ app.put("/api/rutinas/:id", async (req, res) => {
 });
 
 // 4. Activar / Desactivar rutina
-app.patch("/api/rutinas/:id/estado", async (req, res) => {
+app.patch("/api/rutinas/:id/estado", verificarToken, async (req, res) => {
   const { id } = req.params;
   try {
     const pool = await poolPromise;
@@ -1209,7 +1209,7 @@ app.patch("/api/rutinas/:id/estado", async (req, res) => {
 ///////////////////////////////////////////////////////////////////////////////////////
 
 // 1. Listar todos los productos
-app.get("/api/productos", async (req, res) => {
+app.get("/api/productos", verificarToken, async (req, res) => {
   try {
     const pool = await poolPromise;
     const result = await pool.request().query(`
@@ -1329,7 +1329,7 @@ app.patch("/api/productos/:id/estado", async (req, res) => {
 ///////////////////////////////////////////////////////////////////////////////////////
 
 // 1. Listar historial de ventas con el resumen de productos vendidos
-app.get("/api/ventas", async (req, res) => {
+app.get("/api/ventas", verificarToken, async (req, res) => {
   try {
     const pool = await poolPromise;
     const result = await pool.request().query(`
@@ -1360,7 +1360,7 @@ app.get("/api/ventas", async (req, res) => {
 });
 
 // 2. Registrar venta completa (Transacción: Venta + Detalles + Descuento de Stock)
-app.post("/api/ventas", async (req, res) => {
+app.post("/api/ventas", verificarToken, async (req, res) => {
   const { IdSocio, IdUsuario, MetodoPago, Total, Items } = req.body;
 
   if (!IdUsuario || !MetodoPago || !Items || Items.length === 0) {
